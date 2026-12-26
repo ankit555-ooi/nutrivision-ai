@@ -563,7 +563,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
                   className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
                 >
                   <Sparkles className="h-4 w-4 text-[var(--nv-gold)]" />
-                  <span>3D Anatomy</span>
+                  <span>Body Journey</span>
                 </button>
                 <Link
                   href="/compare"

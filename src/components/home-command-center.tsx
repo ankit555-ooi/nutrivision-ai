@@ -22,9 +22,14 @@ import {
   ThermometerSnowflake,
   Trash2,
   Utensils,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { DEMO_SAMPLE_MEALS, type DemoSampleMeal } from "@/lib/demo-data";
-import { getAnatomyDietGuide } from "@/lib/anatomy-nutrition-guide";
+import {
+  getAnatomyDietGuide,
+  getNutrientFoodGuide,
+} from "@/lib/anatomy-nutrition-guide";
 import { prepareFoodImageForUpload } from "@/lib/image-utils";
 import { removeFoodScan, saveFoodScan } from "@/lib/data-store";
 import {
@@ -62,6 +67,7 @@ import {
   type InspectedNutrientPayload,
 } from "@/components/micronutrient-showcase";
 import type { AnatomyLayerMode } from "@/components/anatomy-3d-viewer";
+import { BodyJourney2D } from "@/components/body-journey-2d";
 import { useWorkspace } from "@/components/workspace-context";
 import { useLanguage } from "@/components/language-provider";
 
@@ -286,7 +292,7 @@ export function HomeCommandCenter() {
   const [mobileSection, setMobileSection] = useState<"meal" | "micros" | "health">("meal");
   const [overviewRightTab, setOverviewRightTab] = useState<"micros" | "health">("micros");
 
-  // 3D Anatomy & 10-Second Guided Story state (loaded strictly on demand)
+  // 3D / 2D Body Journey & 12-Second Guided Tour state (8.25 MB GLB loaded strictly on demand)
   const [view3d, setView3d] = useState<"front" | "back">("front");
   const [layerMode3d, setLayerMode3d] = useState<AnatomyLayerMode>("combined");
   const [selectedOrgan3d, setSelectedOrgan3d] = useState<OrganId>("muscles");
@@ -297,7 +303,12 @@ export function HomeCommandCenter() {
   const [swapFilter, setSwapFilter] = useState<SwapFilterTag>("all");
   const [interactive3DOpen, setInteractive3DOpen] = useState(false);
   const [storyPlaying, setStoryPlaying] = useState(false);
-  const [storyStep, setStoryStep] = useState<0 | 1 | 2>(0);
+  const [storyStep, setStoryStep] = useState<0 | 1 | 2 | 3>(0);
+  const [hindiNarrationOn, setHindiNarrationOn] = useState(false);
+  const [journeyCompareMealId, setJourneyCompareMealId] = useState<string>(
+    DEMO_SAMPLE_MEALS[1]?.id ?? DEMO_SAMPLE_MEALS[0].id
+  );
+  const [viewingCompareMeal, setViewingCompareMeal] = useState(false);
 
   // Inline Q&A state
   const [chatQuestion, setChatQuestion] = useState("");
@@ -314,20 +325,29 @@ export function HomeCommandCenter() {
 
   const analyzingRef = useRef(false);
 
-  // Keep 8.25MB 3D model strictly on-demand — never auto-fetch until user opens 3D Story/Model.
-  // 10-Second Guided Story Player: Step 0 (Meal 0-3.3s) -> Step 1 (Nutrients 3.3-6.6s) -> Step 2 (Body Functions 6.6-10s)
+  // 12-Second Guided Body Journey Player:
+  // Step 0 (0-3s: Meal & Nutrients) -> Step 1 (3-6s: Digestion zoom on stomach/intestines) ->
+  // Step 2 (6-9s: Body Functions on muscles/heart) -> Step 3 (9-12s: Practical food suggestion)
   useEffect(() => {
     if (!storyPlaying) return;
-    const t1 = setTimeout(() => setStoryStep(1), 3300);
+    const t1 = setTimeout(() => {
+      setStoryStep(1);
+      setSelectedOrgan3d("stomach");
+      setLayerMode3d("combined");
+    }, 3000);
     const t2 = setTimeout(() => {
       setStoryStep(2);
-      setInteractive3DOpen(true);
-    }, 6600);
-    const t3 = setTimeout(() => setStoryPlaying(false), 10000);
+      setSelectedOrgan3d("muscles");
+    }, 6000);
+    const t3 = setTimeout(() => {
+      setStoryStep(3);
+    }, 9000);
+    const t4 = setTimeout(() => setStoryPlaying(false), 12000);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
+      clearTimeout(t4);
     };
   }, [storyPlaying]);
 
@@ -417,20 +437,136 @@ export function HomeCommandCenter() {
   const expiryInfo = resolveExpiryAndLabelInfo(activeAnalysis);
   const anatomyDiet = getAnatomyDietGuide(selectedOrgan3d, focusedMuscle3d);
 
+  const journeyCompareMeal =
+    DEMO_SAMPLE_MEALS.find((m) => m.id === journeyCompareMealId) ??
+    DEMO_SAMPLE_MEALS[1] ??
+    DEMO_SAMPLE_MEALS[0];
+  const journeyAnalysis = viewingCompareMeal
+    ? journeyCompareMeal.analysis
+    : activeAnalysis;
+  const journeyHealth = resolveHealthAssessment(journeyAnalysis);
+  const journeyHeading = viewingCompareMeal
+    ? shortenDishHeading(journeyCompareMeal.id, journeyCompareMeal.analysis.primaryFood)
+    : displayHeading;
+
   const nutrientImpacts = useMemo(() => {
-    const demoMeal =
+    const compareMeal =
+      DEMO_SAMPLE_MEALS.find((m) => m.id === journeyCompareMealId) ??
+      DEMO_SAMPLE_MEALS[1] ??
+      DEMO_SAMPLE_MEALS[0];
+    const baseDemo =
       DEMO_SAMPLE_MEALS.find((m) => m.id === selectedDemoId) ?? DEMO_SAMPLE_MEALS[0];
-    return buildNutrientImpactList(liveAnalysis ?? demoMeal.analysis);
-  }, [liveAnalysis, selectedDemoId]);
+    const target = viewingCompareMeal
+      ? compareMeal.analysis
+      : (liveAnalysis ?? baseDemo.analysis);
+    return buildNutrientImpactList(target);
+  }, [liveAnalysis, selectedDemoId, journeyCompareMealId, viewingCompareMeal]);
 
   const activeNutrientImpact =
     nutrientImpacts.find((n) => n.id === selectedNutrientId) ?? nutrientImpacts[0];
+  const activeNutrientGuide = getNutrientFoodGuide(
+    activeNutrientImpact?.id ?? activeNutrientImpact?.label
+  );
 
   const organTones = useMemo(() => {
-    const demoMeal =
+    const compareMeal =
+      DEMO_SAMPLE_MEALS.find((m) => m.id === journeyCompareMealId) ??
+      DEMO_SAMPLE_MEALS[1] ??
+      DEMO_SAMPLE_MEALS[0];
+    const baseDemo =
       DEMO_SAMPLE_MEALS.find((m) => m.id === selectedDemoId) ?? DEMO_SAMPLE_MEALS[0];
-    return computeOrganImpactTones(liveAnalysis ?? demoMeal.analysis);
-  }, [liveAnalysis, selectedDemoId]);
+    const target = viewingCompareMeal
+      ? compareMeal.analysis
+      : (liveAnalysis ?? baseDemo.analysis);
+    return computeOrganImpactTones(target);
+  }, [liveAnalysis, selectedDemoId, journeyCompareMealId, viewingCompareMeal]);
+
+  const journeyStages = useMemo(() => {
+    const compareMeal =
+      DEMO_SAMPLE_MEALS.find((m) => m.id === journeyCompareMealId) ??
+      DEMO_SAMPLE_MEALS[1] ??
+      DEMO_SAMPLE_MEALS[0];
+    const baseDemo =
+      DEMO_SAMPLE_MEALS.find((m) => m.id === selectedDemoId) ?? DEMO_SAMPLE_MEALS[0];
+    const target = viewingCompareMeal
+      ? compareMeal.analysis
+      : (liveAnalysis ?? baseDemo.analysis);
+    const heading = viewingCompareMeal
+      ? shortenDishHeading(compareMeal.id, compareMeal.analysis.primaryFood)
+      : liveAnalysis
+        ? liveAnalysis.primaryFood
+        : shortenDishHeading(baseDemo.id, baseDemo.analysis.primaryFood);
+    const jCal = target.macros.calories.value;
+    const jP = target.macros.proteinGrams.value;
+    const jC = target.macros.carbohydratesGrams.value;
+    const jF = target.macros.fatGrams.value;
+    const jFib = target.macros.fiberGrams.value;
+    const swaps = getFilteredIndianSwaps(target, "all");
+
+    return [
+      {
+        idx: 0 as const,
+        badge: "0–3s • Meal & Nutrients",
+        title: "The Meal & Key Nutrients",
+        focus: "full" as const,
+        enCaption: `${heading} provides ~${jCal} kcal, ${jP}g protein, ${jC}g carbs, ${jF}g fats, and ${jFib}g dietary fiber.`,
+        hiCaption: `${heading} से लगभग ${jCal} kcal ऊर्जा, ${jP}g प्रोटीन, ${jC}g कार्ब्स और ${jFib}g फाइबर मिलता है।`,
+      },
+      {
+        idx: 1 as const,
+        badge: "3–6s • Digestive Zoom",
+        title: "Digestion & Absorption",
+        focus: "digestive" as const,
+        enCaption: `Stomach enzymes break protein (${jP}g) & carbs (${jC}g) down while your small intestine absorbs vitamins & minerals; ${jFib}g fiber feeds helpful gut bacteria.`,
+        hiCaption: `पेट भोजन को छोटे हिस्सों में तोड़ता है, छोटी आंत प्रोटीन (${jP}g) व खनिज सोखती है और फाइबर आंतों के अच्छे बैक्टीरिया को पोषण देता है।`,
+      },
+      {
+        idx: 2 as const,
+        badge: "6–9s • Body Functions",
+        title: "Body Functions Supported",
+        focus: "muscles" as const,
+        enCaption:
+          target.bodyImpact[0]?.explanation ||
+          `${jP}g protein supports normal muscle maintenance while micronutrients fuel energy metabolism & focus.`,
+        hiCaption: `${jP}g प्रोटीन मांसपेशियों की मरम्मत में मदद करता है और विटामिन-खनिज दिनभर ऊर्जा व नसों का संतुलन बनाए रखते हैं।`,
+      },
+      {
+        idx: 3 as const,
+        badge: "9–12s • Smart Next Step",
+        title: "1 Practical Food Tip",
+        focus: "full" as const,
+        enCaption: swaps[0]
+          ? `${swaps[0].name} — ${swaps[0].actionSummary}`
+          : "Pair your next meal with a katori of plain dahi or squeeze fresh lemon on dal/salad to improve mineral uptake.",
+        hiCaption: swaps[0]
+          ? `सुझाव: ${swaps[0].name} — ताकि प्रोटीन और पोषण का संतुलन बेहतर रहे।`
+          : "अगला सुझाव: भोजन में एक कटोरी दही या दाल पर ताज़ा नींबू शामिल करें ताकि पाचन और आयरन अवशोषण बेहतर हो।",
+      },
+    ];
+  }, [liveAnalysis, selectedDemoId, journeyCompareMealId, viewingCompareMeal]);
+
+  // Speak Hindi captions cleanly when Audio Narration is enabled during Body Journey
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (!hindiNarrationOn || (!storyPlaying && homeTab !== "anatomy")) {
+      window.speechSynthesis.cancel();
+      return;
+    }
+    const stage = journeyStages[storyStep] ?? journeyStages[0];
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(stage.hiCaption);
+    utter.lang = "hi-IN";
+    utter.rate = 0.96;
+    window.speechSynthesis.speak(utter);
+    return () => {
+      window.speechSynthesis.cancel();
+    };
+  }, [hindiNarrationOn, storyStep, storyPlaying, homeTab, journeyStages]);
+
+  const activeJourneyStage = journeyStages[storyStep] ?? journeyStages[0];
+  const activeJourneyFocus: "full" | "digestive" | "muscles" = storyPlaying || storyStep === 1 || storyStep === 2
+    ? activeJourneyStage.focus
+    : "full";
 
   const ORGAN_HUMAN_LABELS: Record<OrganId, string> = {
     muscles: "Muscles",
@@ -1650,198 +1786,280 @@ export function HomeCommandCenter() {
         </div>
       )}
 
-      {/* VIEW 2: SYNCED 3D ANATOMY (54% LEFT / 46% RIGHT) */}
+      {/* VIEW 2: NUTRIVISION BODY JOURNEY (54% STAGE LEFT / 46% EDUCATIONAL PANELS RIGHT) */}
       {homeTab === "anatomy" && (
-        <div className="space-y-3">
-          {/* Compact Direct 3D Food Scanner Bar + Live Good (Green) vs Harmful (Red) Body Status */}
-          <div className="nv-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--nv-ink-muted)]">
-                  3D Scan Effect:
-                </span>
-                <span className="truncate text-sm font-semibold text-[var(--nv-ink)]">
-                  {displayHeading}
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    healthScore.isHealthy
-                      ? "bg-[#22C55E]/15 text-[#15803D] dark:text-[#86EFAC]"
-                      : "bg-[#EF4444]/15 text-[#B91C1C] dark:text-[#FCA5A5]"
-                  }`}
-                >
-                  {healthScore.isHealthy
-                    ? `${healthScore.healthPercentage}% Healthy`
-                    : `${healthScore.healthPercentage}% Caution`}
-                </span>
+        <div className="space-y-3.5">
+          {/* Header Bar: Journey Identity + Compare Switcher + Quick Scan */}
+          <div className="nv-card space-y-3 px-4 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-[#059669]/35 bg-[#059669]/12 px-2.5 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
+                    NutriVision Body Journey
+                  </span>
+                  <span className="truncate text-sm font-bold text-[var(--nv-ink)]">
+                    {journeyHeading}
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                      journeyHealth.isHealthy
+                        ? "bg-[#10B981]/15 text-[#15803D] dark:text-[#86EFAC]"
+                        : "bg-[#F59E0B]/15 text-[#B45309] dark:text-[#F3CA7A]"
+                    }`}
+                  >
+                    {journeyHealth.isHealthy
+                      ? `${journeyHealth.healthPercentage}% Balanced`
+                      : `${journeyHealth.healthPercentage}% Moderation`}
+                  </span>
+                </div>
+
+                {/* Organ System Status Chips (Support vs Moderation Context — never alarmist red heart!) */}
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  {affectedGoodOrgans.map((org) => (
+                    <button
+                      key={`3d-good-${org}`}
+                      type="button"
+                      onClick={() => {
+                        setSelectedOrgan3d(org);
+                        setFocusedMuscle3d(null);
+                        setView3d(org === "kidneys" ? "back" : "front");
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-semibold transition-colors ${
+                        selectedOrgan3d === org
+                          ? "border-[#10B981] bg-[#10B981]/20 text-[#15803D] dark:text-[#86EFAC]"
+                          : "border-[#10B981]/35 bg-[#10B981]/10 text-[#15803D] hover:border-[#10B981] dark:text-[#86EFAC]"
+                      }`}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                      {ORGAN_HUMAN_LABELS[org]} (Supports)
+                    </button>
+                  ))}
+                  {affectedHarmfulOrgans.map((org) => (
+                    <button
+                      key={`3d-mod-${org}`}
+                      type="button"
+                      onClick={() => {
+                        setSelectedOrgan3d(org);
+                        setFocusedMuscle3d(null);
+                        setLayerMode3d("combined");
+                        setView3d(org === "kidneys" ? "back" : "front");
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-semibold transition-colors ${
+                        selectedOrgan3d === org
+                          ? "border-[#F59E0B] bg-[#F59E0B]/20 text-[#B45309] dark:text-[#F3CA7A]"
+                          : "border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#B45309] hover:border-[#F59E0B] dark:text-[#F3CA7A]"
+                      }`}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+                      {ORGAN_HUMAN_LABELS[org]} (Moderation)
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                {affectedGoodOrgans.map((org) => (
+              {/* Direct Scan Form inside Body Journey */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (anatomyScanQuery.trim().length >= 2) {
+                    setViewingCompareMeal(false);
+                    void runLiveAnalyze({ promptText: anatomyScanQuery });
+                  }
+                }}
+                className="flex w-full flex-wrap items-center gap-1.5 lg:w-auto"
+              >
+                <div className="relative flex flex-1 items-center sm:w-64 lg:flex-none">
+                  <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[var(--nv-ink-muted)]" />
+                  <input
+                    type="text"
+                    value={anatomyScanQuery}
+                    onChange={(e) => setAnatomyScanQuery(e.target.value)}
+                    placeholder={ov.anatomyPlaceholder}
+                    aria-label="Scan food directly in Body Journey"
+                    className="h-9 w-full rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] pr-9 pl-8 text-xs text-[var(--nv-ink)] placeholder:text-[var(--nv-ink-muted)] outline-none focus:border-[var(--nv-gold)]"
+                  />
                   <button
-                    key={`3d-good-${org}`}
                     type="button"
-                    onClick={() => {
-                      setSelectedOrgan3d(org);
-                      setFocusedMuscle3d(null);
-                      setView3d(org === "kidneys" ? "back" : "front");
-                    }}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-semibold transition-colors ${
-                      selectedOrgan3d === org
-                        ? "border-[#22C55E] bg-[#22C55E]/20 text-[#15803D] dark:text-[#86EFAC]"
-                        : "border-[#22C55E]/35 bg-[#22C55E]/10 text-[#15803D] hover:border-[#22C55E] dark:text-[#86EFAC]"
-                    }`}
+                    onClick={() => anatomyFileRef.current?.click()}
+                    aria-label="Upload meal photo for Body Journey scan"
+                    className="absolute right-2 rounded-md p-1 text-[var(--nv-ink-muted)] hover:text-[var(--nv-gold)]"
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
-                    {ORGAN_HUMAN_LABELS[org]} (Good)
+                    <Camera className="h-3.5 w-3.5" />
                   </button>
-                ))}
-                {affectedHarmfulOrgans.map((org) => (
-                  <button
-                    key={`3d-risk-${org}`}
-                    type="button"
-                    onClick={() => {
-                      setSelectedOrgan3d(org);
-                      setFocusedMuscle3d(null);
-                      setLayerMode3d("combined");
-                      setView3d(org === "kidneys" ? "back" : "front");
+                  <input
+                    ref={anatomyFileRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/heic"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) {
+                        setViewingCompareMeal(false);
+                        void runLiveAnalyze({ file: f });
+                      }
                     }}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-semibold transition-colors ${
-                      selectedOrgan3d === org
-                        ? "border-[#D97706] bg-[#F59E0B]/20 text-[#B45309] dark:text-[#F3CA7A]"
-                        : "border-[#D97706]/35 bg-[#F59E0B]/10 text-[#B45309] hover:border-[#D97706] dark:text-[#F3CA7A]"
-                    }`}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
-                    {ORGAN_HUMAN_LABELS[org]} (Moderation Watch)
-                  </button>
-                ))}
-              </div>
+                    className="hidden"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isAnalyzing}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#059669] px-3.5 text-xs font-bold text-white shadow-sm hover:bg-[#047857] disabled:opacity-60 dark:bg-[#10B981] dark:text-[#04140E] dark:hover:bg-[#34D399]"
+                >
+                  {isAnalyzing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                  {ov.anatomyBtn}
+                </button>
+              </form>
             </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (anatomyScanQuery.trim().length >= 2) {
-                  void runLiveAnalyze({ promptText: anatomyScanQuery });
-                }
-              }}
-              className="flex w-full flex-wrap items-center gap-1.5 lg:w-auto"
-            >
-              <div className="relative flex flex-1 items-center sm:w-72 lg:flex-none">
-                <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[var(--nv-ink-muted)]" />
-                <input
-                  type="text"
-                  value={anatomyScanQuery}
-                  onChange={(e) => setAnatomyScanQuery(e.target.value)}
-                  placeholder={ov.anatomyPlaceholder}
-                  aria-label="Scan food directly in 3D Anatomy"
-                  className="h-9 w-full rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] pr-9 pl-8 text-xs text-[var(--nv-ink)] placeholder:text-[var(--nv-ink-muted)] outline-none focus:border-[var(--nv-gold)]"
-                />
+            {/* Credibility Strip + Compare Two Meals Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--nv-border)] pt-2.5 text-[11px]">
+              <p className="text-[var(--nv-ink-muted)]">
+                Educational physiology guide: a single meal shows digestion &amp; nutrient support—never organ damage or disease risk.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-[var(--nv-ink-muted)]">
+                  Compare Meal:
+                </span>
                 <button
                   type="button"
-                  onClick={() => anatomyFileRef.current?.click()}
-                  aria-label="Upload meal photo for 3D scan"
-                  className="absolute right-2 rounded-md p-1 text-[var(--nv-ink-muted)] hover:text-[var(--nv-gold)]"
+                  onClick={() => setViewingCompareMeal(false)}
+                  className={`rounded-lg border px-2.5 py-1 font-semibold transition-colors ${
+                    !viewingCompareMeal
+                      ? "border-[#059669] bg-[#059669]/12 text-[#059669] dark:text-[#34D399]"
+                      : "border-[var(--nv-border)] bg-[var(--nv-surface-nested)] text-[var(--nv-ink-muted)]"
+                  }`}
                 >
-                  <Camera className="h-3.5 w-3.5" />
+                  Meal A: {displayHeading.slice(0, 22)} ({activeAnalysis.macros.calories.value} kcal)
                 </button>
-                <input
-                  ref={anatomyFileRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/heic"
+                <button
+                  type="button"
+                  onClick={() => setViewingCompareMeal(true)}
+                  className={`rounded-lg border px-2.5 py-1 font-semibold transition-colors ${
+                    viewingCompareMeal
+                      ? "border-[#B6842D] bg-[#F59E0B]/15 text-[#B45309] dark:text-[#E5B869]"
+                      : "border-[var(--nv-border)] bg-[var(--nv-surface-nested)] text-[var(--nv-ink-muted)]"
+                  }`}
+                >
+                  Meal B: {shortenDishHeading(journeyCompareMeal.id, journeyCompareMeal.analysis.primaryFood)} ({journeyCompareMeal.analysis.macros.calories.value} kcal)
+                </button>
+                <select
+                  aria-label="Pick second meal to compare on Body Journey"
+                  value={journeyCompareMealId}
                   onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    e.target.value = "";
-                    if (f) void runLiveAnalyze({ file: f });
+                    setJourneyCompareMealId(e.target.value);
+                    setViewingCompareMeal(true);
                   }}
-                  className="hidden"
-                />
+                  className="h-7 rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-2 text-[11px] font-semibold text-[var(--nv-ink)]"
+                >
+                  {DEMO_SAMPLE_MEALS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {shortenDishHeading(m.id, m.analysis.primaryFood)}
+                    </option>
+                  ))}
+                </select>
+                <span className="rounded-md bg-[var(--nv-surface-nested)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--nv-ink)]">
+                  Δ {activeAnalysis.macros.proteinGrams.value - journeyCompareMeal.analysis.macros.proteinGrams.value >= 0 ? "+" : ""}
+                  {Math.round((activeAnalysis.macros.proteinGrams.value - journeyCompareMeal.analysis.macros.proteinGrams.value) * 10) / 10}g P
+                </span>
               </div>
-
-              <button
-                type="submit"
-                disabled={isAnalyzing}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#059669] px-3.5 text-xs font-bold text-white shadow-sm hover:bg-[#047857] disabled:opacity-60 dark:bg-[#10B981] dark:text-[#04140E] dark:hover:bg-[#34D399]"
-              >
-                {isAnalyzing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                {ov.anatomyBtn}
-              </button>
-            </form>
-            <p className="w-full text-[11.5px] text-[var(--nv-ink-muted)]">
-              <strong className="text-[#22C55E]">Green</strong> = supports function &nbsp;•&nbsp;{" "}
-              <strong className="text-[#F59E0B]">Amber</strong> = moderation watch (high sugar/sodium context) &nbsp;•&nbsp;{" "}
-              <strong className="text-[#94A3B8]">Slate</strong> = uncertain / general context (one meal does not damage an organ).
-            </p>
+            </div>
           </div>
 
-          {/* 10-Second Guided Story Player: Meal -> Nutrients -> Body Functions */}
+          {/* 12-Second Guided Body Journey Player (4 Stages + Hindi Narration & Captions) */}
           <div className="nv-card space-y-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
-                  10-Second Guided Story
+                  12-Second Guided Body Journey
                 </div>
                 <h2 className="nv-serif text-xl text-[var(--nv-ink)]">
-                  Meal &rarr; Nutrients &rarr; Relevant Body Functions
+                  Meal &rarr; Digestive Zoom &rarr; Body Functions &rarr; Practical Suggestion
                 </h2>
               </div>
+
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    setStoryStep(0);
-                    setStoryPlaying(true);
+                    if (storyPlaying) {
+                      setStoryPlaying(false);
+                    } else {
+                      setStoryStep(0);
+                      setStoryPlaying(true);
+                    }
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#059669] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#047857] dark:bg-[#10B981] dark:text-[#04140E]"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  {storyPlaying ? "Playing 10s Story…" : "Start 10s Guided Story"}
+                  {storyPlaying ? "Pause Journey" : "Start 12s Body Journey"}
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => setInteractive3DOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3.5 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:border-[#059669]"
+                  onClick={() => setHindiNarrationOn((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                    hindiNarrationOn
+                      ? "border-[#B6842D] bg-[#F59E0B]/15 text-[#B45309] dark:text-[#E5B869]"
+                      : "border-[var(--nv-border)] bg-[var(--nv-surface-nested)] text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
+                  }`}
                 >
-                  {interactive3DOpen ? "Hide Interactive 3D Model" : "Open Full Interactive 3D Model"}
+                  {hindiNarrationOn ? (
+                    <Volume2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5" />
+                  )}
+                  {hindiNarrationOn ? "हिंदी Audio: ON" : "हिंदी Narration"}
                 </button>
+
+                {/* Lightweight 2D vs Full 3D Toggle */}
+                <div className="inline-flex rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setInteractive3DOpen(false)}
+                    className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
+                      !interactive3DOpen
+                        ? "bg-[#059669] text-white dark:bg-[#10B981] dark:text-[#04140E]"
+                        : "text-[var(--nv-ink-muted)] hover:text-[var(--nv-ink)]"
+                    }`}
+                  >
+                    2D Lightweight
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInteractive3DOpen(true)}
+                    className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
+                      interactive3DOpen
+                        ? "bg-[#B6842D] text-white dark:bg-[#E5B869] dark:text-[#0B0B0D]"
+                        : "text-[var(--nv-ink-muted)] hover:text-[var(--nv-ink)]"
+                    }`}
+                  >
+                    3D Full Atlas
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-3">
-              {[
-                {
-                  idx: 0 as const,
-                  badge: "0–3.3s • Step 1",
-                  title: "The Meal",
-                  body: `${displayHeading} (${calVal} kcal • ${activeAnalysis.estimatedServingSize.gramsEstimate}g serving)`,
-                },
-                {
-                  idx: 1 as const,
-                  badge: "3.3–6.6s • Step 2",
-                  title: "Key Nutrients",
-                  body: `${pGrams}g Protein • ${cGrams}g Carbs • ${fGrams}g Fats • ${fibGrams}g Fiber`,
-                },
-                {
-                  idx: 2 as const,
-                  badge: "6.6–10s • Step 3",
-                  title: "Body Functions",
-                  body:
-                    activeAnalysis.bodyImpact[0]?.explanation ||
-                    "Supports cellular energy metabolism, muscle repair, and normal digestion.",
-                },
-              ].map((s) => (
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              {journeyStages.map((s) => (
                 <button
                   key={s.idx}
                   type="button"
                   onClick={() => {
+                    setStoryPlaying(false);
                     setStoryStep(s.idx);
-                    if (s.idx === 2) setInteractive3DOpen(true);
+                    if (s.idx === 1) {
+                      setSelectedOrgan3d("stomach");
+                      setLayerMode3d("combined");
+                    } else if (s.idx === 2) {
+                      setSelectedOrgan3d("muscles");
+                    }
                   }}
                   className={`rounded-xl border p-3 text-left transition-all ${
                     storyStep === s.idx
                       ? "border-[#059669] bg-[#059669]/10 dark:border-[#34D399]"
-                      : "border-[var(--nv-border)] bg-[var(--nv-surface-nested)] opacity-80 hover:opacity-100"
+                      : "border-[var(--nv-border)] bg-[var(--nv-surface-nested)] opacity-85 hover:opacity-100"
                   }`}
                 >
                   <div className="font-mono text-[10px] font-bold uppercase text-[#059669] dark:text-[#34D399]">
@@ -1850,16 +2068,26 @@ export function HomeCommandCenter() {
                   <div className="mt-0.5 text-sm font-bold text-[var(--nv-ink)]">
                     {s.title}
                   </div>
-                  <p className="mt-1 text-xs leading-snug text-[var(--nv-ink-muted)]">
-                    {s.body}
+                  <p className="mt-1 line-clamp-3 text-[11.5px] leading-snug text-[var(--nv-ink-muted)]">
+                    {s.enCaption}
                   </p>
                 </button>
               ))}
             </div>
+
+            {/* Bilingual Synchronized Caption Strip */}
+            <div className="rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3.5 py-2.5 text-xs">
+              <div className="font-semibold text-[var(--nv-ink)]">
+                {activeJourneyStage.enCaption}
+              </div>
+              <div className="mt-1 text-[11.5px] font-medium text-[#059669] dark:text-[#34D399]">
+                हिंदी कैप्शन: {activeJourneyStage.hiCaption}
+              </div>
+            </div>
           </div>
 
           <div className="grid items-start gap-4 lg:grid-cols-[54%_1fr]">
-          <div className="lg:sticky lg:top-20">
+          <div className="lg:sticky lg:top-20 space-y-2">
             {interactive3DOpen ? (
               <Anatomy3DViewer
                 view={view3d}
@@ -1884,51 +2112,41 @@ export function HomeCommandCenter() {
                 }}
                 onChangeView={setView3d}
                 studioStage
+                journeyFocus={activeJourneyFocus}
               />
             ) : (
-              <div className="nv-card flex h-[430px] flex-col items-center justify-center gap-4 p-6 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#059669]/30 bg-[#059669]/12 text-[#059669] dark:text-[#34D399]">
-                  <Sparkles className="h-7 w-7" />
-                </div>
-                <div className="max-w-sm space-y-1.5">
-                  <h3 className="nv-serif text-2xl font-normal text-[var(--nv-ink)]">
-                    On-Demand 3D Body Atlas
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[var(--nv-ink-muted)]">
-                    To keep scanning fast and save mobile data, the full 3D anatomical atlas loads only when opened. Run the 10-second guided story above or launch the interactive model below.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStoryStep(0);
-                      setStoryPlaying(true);
-                      setInteractive3DOpen(true);
-                    }}
-                    className="rounded-xl bg-[#059669] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#047857] dark:bg-[#10B981] dark:text-[#04140E]"
-                  >
-                    Start 10s Story &amp; Load 3D
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInteractive3DOpen(true)}
-                    className="rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-4 py-2.5 text-xs font-semibold text-[var(--nv-ink)] hover:border-[#059669]"
-                  >
-                    Open Interactive 3D Model
-                  </button>
-                </div>
-              </div>
+              <BodyJourney2D
+                selectedOrgan={selectedOrgan3d}
+                organTones={organTones}
+                journeyFocus={activeJourneyFocus}
+                caption={
+                  language === "hi" || hindiNarrationOn
+                    ? activeJourneyStage.hiCaption
+                    : activeJourneyStage.enCaption
+                }
+                onSelectOrgan={(org, mLabel = null) => {
+                  setSelectedOrgan3d(org);
+                  setFocusedMuscle3d(mLabel ?? null);
+                }}
+              />
             )}
+            <div className="flex items-center justify-between px-1 text-[10.5px] text-[var(--nv-ink-muted)]">
+              <span>
+                {interactive3DOpen
+                  ? "Interactive 3D Atlas active • Drag to orbit"
+                  : "Fast 0 MB 2D Mode • Switch to 3D Full Atlas anytime"}
+              </span>
+              <span>Roadmap: WebXR AR Mode after telemetry check</span>
+            </div>
           </div>
 
           <div className="space-y-4">
-            {/* Interactive What to Eat for Selected Muscle / Bone / Organ */}
+            {/* Tap an Organ: Normal Physiology + Food Education + Recommended Foods */}
             <div className="nv-card space-y-3.5 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Utensils className="h-5 w-5 text-[var(--nv-gold)]" />
-                  <h2 className="nv-serif text-[26px] font-normal leading-tight text-[var(--nv-ink)]">
+                  <h2 className="nv-serif text-[24px] font-normal leading-tight text-[var(--nv-ink)]">
                     {anatomyDiet.heading}
                   </h2>
                 </div>
@@ -1941,20 +2159,21 @@ export function HomeCommandCenter() {
                 </button>
               </div>
 
-              {/* Quick Body Part Selector Pills */}
+              {/* Organ Selector Pills */}
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
-                    { id: "muscles", label: "Muscles", mode: "muscles" as const },
-                    { id: "bones", label: "Bones", mode: "skeleton" as const },
-                    { id: "heart", label: "Heart", mode: "combined" as const },
-                    { id: "brain", label: "Brain", mode: "combined" as const },
-                    { id: "intestines", label: "Gut & Stomach", mode: "combined" as const },
+                    { id: "stomach", label: "Stomach" },
+                    { id: "intestines", label: "Gut / Intestines" },
+                    { id: "muscles", label: "Muscles" },
+                    { id: "heart", label: "Heart" },
+                    { id: "liver", label: "Liver" },
+                    { id: "bones", label: "Bones" },
+                    { id: "brain", label: "Brain" },
+                    { id: "kidneys", label: "Kidneys" },
                   ] as const
                 ).map((part) => {
-                  const active =
-                    selectedOrgan3d === part.id ||
-                    (part.id === "intestines" && selectedOrgan3d === "stomach");
+                  const active = selectedOrgan3d === part.id;
                   return (
                     <button
                       key={part.id}
@@ -1962,11 +2181,9 @@ export function HomeCommandCenter() {
                       onClick={() => {
                         setSelectedOrgan3d(part.id);
                         setFocusedMuscle3d(null);
-                        if (part.id === "bones" && layerMode3d === "muscles") {
-                          setLayerMode3d("skeleton");
-                        } else if (part.id === "muscles" && layerMode3d === "skeleton") {
-                          setLayerMode3d("muscles");
-                        }
+                        if (part.id === "bones") setLayerMode3d("skeleton");
+                        else if (part.id === "muscles") setLayerMode3d("muscles");
+                        else setLayerMode3d("combined");
                       }}
                       className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                         active
@@ -1985,9 +2202,25 @@ export function HomeCommandCenter() {
                 )}
               </div>
 
-              <p className="text-[13px] leading-relaxed text-[var(--nv-ink-muted)]">
-                {anatomyDiet.whyItNeedsIt}
-              </p>
+              {/* Normal Function & Food Education Box */}
+              <div className="grid gap-2.5 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] p-3 text-xs sm:grid-cols-2">
+                <div>
+                  <div className="font-bold text-[#059669] dark:text-[#34D399]">
+                    Normal Organ Function
+                  </div>
+                  <p className="mt-1 leading-relaxed text-[var(--nv-ink-muted)]">
+                    {anatomyDiet.normalFunction}
+                  </p>
+                </div>
+                <div>
+                  <div className="font-bold text-[var(--nv-gold)]">
+                    How Food Relates to It
+                  </div>
+                  <p className="mt-1 leading-relaxed text-[var(--nv-ink-muted)]">
+                    {anatomyDiet.foodEducation}
+                  </p>
+                </div>
+              </div>
 
               {/* Recommended Foods Grid */}
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -2017,11 +2250,11 @@ export function HomeCommandCenter() {
               </div>
             </div>
 
-            {/* Nutrient-to-Body Impact */}
+            {/* Tap a Nutrient: Foods Containing It + Body Functions */}
             <div className="nv-card space-y-4 p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="nv-serif text-[24px] font-normal leading-tight text-[var(--nv-ink)]">
-                  Nutrients in This Meal
+                  Tap a Nutrient: Foods &amp; Functions
                 </h2>
               </div>
 
@@ -2068,7 +2301,8 @@ export function HomeCommandCenter() {
                     </span>
                   </div>
 
-                  <div className="space-y-2.5">
+                  {/* Body Functions Progress Bars */}
+                  <div className="space-y-2">
                     {activeNutrientImpact.targetAreas.map((area) => (
                       <div
                         key={area.name}
@@ -2094,28 +2328,46 @@ export function HomeCommandCenter() {
                       </div>
                     ))}
                   </div>
+
+                  {/* Indian Foods Containing This Nutrient + Normal Functions */}
+                  <div className="space-y-2 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] p-3 text-xs">
+                    <div className="font-semibold text-[var(--nv-ink)]">
+                      Indian Foods Rich in {activeNutrientGuide.label}:
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeNutrientGuide.indianFoods.map((foodName) => (
+                        <span
+                          key={foodName}
+                          className="rounded-full border border-[#059669]/30 bg-[#059669]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#059669] dark:text-[#34D399]"
+                        >
+                          {foodName}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-[11px] leading-snug text-[var(--nv-ink-muted)]">
+                      {activeNutrientGuide.absorptionNote}
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* Active Muscle & Organ Support */}
+            {/* Active Organ Insights for Current Meal */}
             <div className="nv-card p-5 sm:p-6">
               <h3 className="nv-serif text-2xl font-normal text-[var(--nv-ink)]">
-                How This Meal Helps Your Body
+                How This Meal Connects to Your Body
               </h3>
               <div className="mt-2.5 divide-y divide-[var(--nv-border)]">
-                {activeAnalysis.bodyImpact.slice(0, 4).map((bi) => {
+                {journeyAnalysis.bodyImpact.slice(0, 4).map((bi) => {
                   const isSelected = selectedOrgan3d === bi.organId;
-                  const isCoral =
-                    bi.category === "risks" || bi.organId === "bones";
-                  const badgeLabel =
-                    bi.category === "risks"
-                      ? "Watch Portion"
-                      : bi.organId === "bones"
-                        ? "Bone Strength"
-                        : bi.organId === "muscles"
-                          ? "Main Benefit"
-                          : "Body Support";
+                  const isAmberMod = bi.category === "risks";
+                  const badgeLabel = isAmberMod
+                    ? "Moderation Watch"
+                    : bi.organId === "bones"
+                      ? "Bone Strength"
+                      : bi.organId === "muscles"
+                        ? "Main Benefit"
+                        : "Body Support";
 
                   return (
                     <button
@@ -2140,9 +2392,9 @@ export function HomeCommandCenter() {
                       </div>
                       <span
                         className={`mt-0.5 shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
-                          isCoral
-                            ? "border-[#C45B3E]/30 bg-[#FAEAE5] text-[#A5442A] dark:border-[#E07A5F]/25 dark:bg-[#281916] dark:text-[#E07A5F]"
-                            : "border-[#B6842D]/30 bg-[#F5EBD8] text-[#8F651C] dark:border-[#E5B869]/25 dark:bg-[#241E14] dark:text-[#E5B869]"
+                          isAmberMod
+                            ? "border-[#D97706]/30 bg-[#F59E0B]/12 text-[#B45309] dark:text-[#F3CA7A]"
+                            : "border-[#059669]/30 bg-[#059669]/12 text-[#059669] dark:text-[#34D399]"
                         }`}
                       >
                         {badgeLabel}

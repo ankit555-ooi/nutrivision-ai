@@ -76,6 +76,7 @@ export interface Anatomy3DViewerProps {
   onChangeView: (view: "front" | "back") => void;
   onChangeLayerMode?: (mode: AnatomyLayerMode) => void;
   studioStage?: boolean;
+  journeyFocus?: "full" | "digestive" | "muscles" | null;
 }
 
 const LAYER_MODES: Array<{ id: AnatomyLayerMode; label: string }> = [
@@ -98,6 +99,7 @@ export function Anatomy3DViewer({
   onChangeView,
   onChangeLayerMode,
   studioStage = false,
+  journeyFocus = null,
 }: Anatomy3DViewerProps) {
   const { copy } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -111,6 +113,8 @@ export function Anatomy3DViewer({
   });
 
   const cameraTargetAzimuthRef = useRef<number>(0.24);
+  const cameraTargetDistRef = useRef<number | null>(null);
+  const cameraTargetLookYRef = useRef<number>(-0.02);
   const animateCameraRef = useRef<boolean>(false);
   const requestRenderRef = useRef<() => void>(() => {});
 
@@ -203,6 +207,26 @@ export function Anatomy3DViewer({
     requestRenderRef.current();
     queueMicrotask(() => setCameraPreset(nextPreset));
   }, [view]);
+
+  // Smoothly pan/zoom 3D camera during Guided Meal Journey stages
+  useEffect(() => {
+    if (!journeyFocus) return;
+    if (journeyFocus === "digestive") {
+      cameraTargetAzimuthRef.current = 0.14;
+      cameraTargetDistRef.current = 2.25;
+      cameraTargetLookYRef.current = 0.04;
+    } else if (journeyFocus === "muscles") {
+      cameraTargetAzimuthRef.current = 0.28;
+      cameraTargetDistRef.current = 2.85;
+      cameraTargetLookYRef.current = 0.12;
+    } else {
+      cameraTargetAzimuthRef.current = 0.24;
+      cameraTargetDistRef.current = studioStage ? 3.72 : 3.45;
+      cameraTargetLookYRef.current = -0.02;
+    }
+    animateCameraRef.current = true;
+    requestRenderRef.current();
+  }, [journeyFocus, studioStage]);
 
   const jumpPreset = (preset: AnatomyViewPreset) => {
     setCameraPreset(preset);
@@ -636,7 +660,7 @@ export function Anatomy3DViewer({
 
     const GOOD_GREEN = new THREE.Color(0x22c55e);
     const GOOD_BONE_SAGE = new THREE.Color(0x6ee7b7);
-    const RISK_RED = new THREE.Color(0xef4444);
+    const MODERATION_AMBER = new THREE.Color(0xf59e0b);
     const SCRATCH_COLOR = new THREE.Color();
 
     const applyVisualState = (t: number) => {
@@ -669,10 +693,10 @@ export function Anatomy3DViewer({
 
       const flowPulse = flowActiveRef.current ? 0.5 + 0.5 * Math.sin(t * 3.6) : 0;
 
-      // Color studio ring dynamically based on overall scan impact
+      // Color studio ring calmly (emerald support or warm moderation amber — never alarmist red)
       ringMat.color.setHex(
         effectiveIso === "risk" || (hasRisk && !hasBenefit)
-          ? 0xef4444
+          ? 0xf59e0b
           : hasBenefit
             ? 0x10b981
             : 0x34d399
@@ -779,14 +803,14 @@ export function Anatomy3DViewer({
             material.opacity = selOrg === "skin" ? 0.24 : 0.085;
             material.color.setHex(
               effectiveIso === "risk" || (hasRisk && !hasBenefit)
-                ? 0xfca5a5
+                ? 0xfde68a
                 : hasBenefit
                   ? 0x6ee7b7
                   : 0x94a3b8
             );
             material.emissive.setHex(
               effectiveIso === "risk" || (hasRisk && !hasBenefit)
-                ? 0x7f1d1d
+                ? 0x78350f
                 : hasBenefit
                   ? 0x064e3b
                   : 0x1e293b
@@ -804,7 +828,7 @@ export function Anatomy3DViewer({
             material.color.setHex(
               selOrg === "skin"
                 ? skinTone === "risk"
-                  ? 0xf87171
+                  ? 0xfbbf24
                   : skinTone === "benefit"
                     ? 0x4ade80
                     : 0xe5b869
@@ -813,7 +837,7 @@ export function Anatomy3DViewer({
             material.emissive.setHex(
               selOrg === "skin"
                 ? skinTone === "risk"
-                  ? 0x991b1b
+                  ? 0x92400e
                   : skinTone === "benefit"
                     ? 0x166534
                     : 0x614410
@@ -828,11 +852,11 @@ export function Anatomy3DViewer({
           const vTone = oTones.heart;
           material.color.setHex(entry.defaultColor);
           if (vTone === "risk") {
-            material.emissive.setHex(0xdc2626);
+            material.emissive.setHex(0xd97706);
             material.emissiveIntensity =
               isHovered || isTarget
-                ? 0.48 + flowPulse * 0.25
-                : (isIsolated ? 0.32 : 0.24) + flowPulse * 0.18;
+                ? 0.42 + flowPulse * 0.22
+                : (isIsolated ? 0.26 : 0.18) + flowPulse * 0.15;
           } else if (vTone === "benefit") {
             material.emissive.setHex(0x16a34a);
             material.emissiveIntensity =
@@ -856,14 +880,14 @@ export function Anatomy3DViewer({
           const orgActive = isHovered || isTarget;
           if (entryTone === "risk") {
             SCRATCH_COLOR.setHex(entry.defaultColor).lerp(
-              RISK_RED,
-              entry.isLungOrDiaphragm ? 0.22 : isIsolated ? 0.72 : 0.62
+              MODERATION_AMBER,
+              entry.isLungOrDiaphragm ? 0.18 : isIsolated ? 0.56 : 0.44
             );
             material.color.copy(SCRATCH_COLOR);
-            material.emissive.setHex(0xdc2626);
+            material.emissive.setHex(0xd97706);
             material.emissiveIntensity = entry.isLungOrDiaphragm
-              ? 0.12
-              : (orgActive ? 0.72 : isIsolated ? 0.54 : 0.38) + flowPulse * 0.2;
+              ? 0.1
+              : (orgActive ? 0.54 : isIsolated ? 0.38 : 0.24) + flowPulse * 0.16;
           } else if (entryTone === "benefit") {
             SCRATCH_COLOR.setHex(entry.defaultColor).lerp(
               GOOD_GREEN,
@@ -890,10 +914,10 @@ export function Anatomy3DViewer({
         if (category === "skeleton") {
           const boneActive = isHovered || selOrg === "bones";
           if (entryTone === "risk") {
-            SCRATCH_COLOR.setHex(entry.defaultColor).lerp(RISK_RED, boneActive ? 0.52 : 0.34);
+            SCRATCH_COLOR.setHex(entry.defaultColor).lerp(MODERATION_AMBER, boneActive ? 0.46 : 0.28);
             material.color.copy(SCRATCH_COLOR);
-            material.emissive.setHex(0xb91c1c);
-            material.emissiveIntensity = boneActive ? 0.42 : 0.24;
+            material.emissive.setHex(0xb45309);
+            material.emissiveIntensity = boneActive ? 0.36 : 0.2;
           } else if (entryTone === "benefit") {
             SCRATCH_COLOR.setHex(entry.defaultColor).lerp(
               GOOD_BONE_SAGE,
@@ -947,12 +971,12 @@ export function Anatomy3DViewer({
 
         if (entryTone === "risk") {
           SCRATCH_COLOR.setHex(entry.defaultColor).lerp(
-            RISK_RED,
-            strongMuscleFocus ? 0.62 : 0.44
+            MODERATION_AMBER,
+            strongMuscleFocus ? 0.52 : 0.36
           );
           material.color.copy(SCRATCH_COLOR);
-          material.emissive.setHex(0xb91c1c);
-          material.emissiveIntensity = strongMuscleFocus ? 0.44 : 0.26;
+          material.emissive.setHex(0xb45309);
+          material.emissiveIntensity = strongMuscleFocus ? 0.38 : 0.22;
         } else if (entryTone === "benefit") {
           SCRATCH_COLOR.setHex(entry.defaultColor).lerp(
             GOOD_GREEN,
@@ -1035,19 +1059,30 @@ export function Anatomy3DViewer({
       }
 
       if (animateCameraRef.current) {
+        controls.target.y = THREE.MathUtils.lerp(
+          controls.target.y,
+          cameraTargetLookYRef.current,
+          0.18
+        );
         const offset = camera.position.clone().sub(controls.target);
-        const radius = offset.length();
-        const curPhi = Math.acos(THREE.MathUtils.clamp(offset.y / radius, -1, 1));
+        const curRadius = offset.length();
+        const targetRadius = cameraTargetDistRef.current ?? curRadius;
+        const radius = THREE.MathUtils.lerp(curRadius, targetRadius, 0.16);
+        const curPhi = Math.acos(THREE.MathUtils.clamp(offset.y / curRadius, -1, 1));
         const curTheta = Math.atan2(offset.x, offset.z);
         const targetTheta = cameraTargetAzimuthRef.current;
 
         let delta = ((targetTheta - curTheta + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-        if (Math.abs(delta) < 0.015 && Math.abs(curPhi - 1.5) < 0.015) {
+        if (
+          Math.abs(delta) < 0.015 &&
+          Math.abs(curPhi - 1.5) < 0.015 &&
+          Math.abs(curRadius - targetRadius) < 0.03
+        ) {
           animateCameraRef.current = false;
         } else {
-          delta *= 0.24;
+          delta *= 0.22;
           const nextTheta = curTheta + delta;
-          const nextPhi = THREE.MathUtils.lerp(curPhi, 1.5, 0.22);
+          const nextPhi = THREE.MathUtils.lerp(curPhi, 1.5, 0.2);
           camera.position.set(
             controls.target.x + radius * Math.sin(nextPhi) * Math.sin(nextTheta),
             controls.target.y + radius * Math.cos(nextPhi),
@@ -1144,7 +1179,7 @@ export function Anatomy3DViewer({
                   className={`rounded-full px-2.5 py-1 font-semibold transition-colors ${
                     active
                       ? opt.id === "risk"
-                        ? "bg-[#EF4444] text-white"
+                        ? "bg-[#F59E0B] text-[#0B0B0D]"
                         : opt.id === "benefit"
                           ? "bg-[#10B981] text-[#04140E]"
                           : opt.id === "impact"
@@ -1198,7 +1233,7 @@ export function Anatomy3DViewer({
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${
                 organTones[selectedOrgan] === "risk"
-                  ? "bg-[#EF4444]"
+                  ? "bg-[#F59E0B]"
                   : organTones[selectedOrgan] === "benefit"
                     ? "bg-[#22C55E]"
                     : flowActive
@@ -1228,7 +1263,7 @@ export function Anatomy3DViewer({
                                 : "Skin")}
             </span>
             {organTones[selectedOrgan] === "risk" && (
-              <span className="shrink-0 rounded-full bg-[#EF4444]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#FCA5A5]">
+              <span className="shrink-0 rounded-full bg-[#F59E0B]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#F3CA7A]">
                 {copy.overview.harmfulTag}
               </span>
             )}

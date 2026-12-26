@@ -42,8 +42,8 @@ const SYSTEMS: SystemMeta[] = [
 
 const CATEGORY_LABELS: Record<CategoryFilter, string> = {
   all: "All Nutritional Insights",
-  benefits: "Potential benefits",
-  risks: "Excessive consumption risks",
+  benefits: "Supports Function",
+  risks: "Moderation Context",
   support: "Nutritional support",
 };
 
@@ -250,8 +250,8 @@ export function BodyImpactVisualizer({
               Good Effect (Green)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" />
-              Harmful / Caution (Red)
+              <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
+              Moderation Context (Amber)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#E5B869]" />
