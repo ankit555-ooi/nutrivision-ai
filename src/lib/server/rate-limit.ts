@@ -8,7 +8,10 @@ interface RateBucket {
 const globalStore = globalThis as typeof globalThis & {
   __nutrivisionRateBuckets?: Map<string, RateBucket>;
   __nutrivisionDailyAiUsage?: { dateKey: string; count: number };
+  __nutrivisionSuccessfulScans?: { dateKey: string; count: number; estCostInr: number };
 };
+
+const EST_SCAN_COST_INR = 0.08; // Conservative blended Flash vision/text API cost estimate in INR
 
 const buckets = (globalStore.__nutrivisionRateBuckets ??= new Map());
 
@@ -34,15 +37,38 @@ export function isSharedLimiterConfigured(): boolean {
   );
 }
 
+export function recordSuccessfulScanTelemetry(hasImage: boolean): void {
+  const dateKey = getTodayUtcKey();
+  const unitInr = hasImage ? 0.11 : EST_SCAN_COST_INR;
+  const cur = globalStore.__nutrivisionSuccessfulScans;
+  if (!cur || cur.dateKey !== dateKey) {
+    globalStore.__nutrivisionSuccessfulScans = {
+      dateKey,
+      count: 1,
+      estCostInr: unitInr,
+    };
+  } else {
+    cur.count += 1;
+    cur.estCostInr = Math.round((cur.estCostInr + unitInr) * 100) / 100;
+  }
+}
+
 export function getDailyBudgetSnapshot() {
   const dateKey = getTodayUtcKey();
   const cur = globalStore.__nutrivisionDailyAiUsage;
   const used = cur && cur.dateKey === dateKey ? cur.count : 0;
+  const succ = globalStore.__nutrivisionSuccessfulScans;
+  const successfulScansInstance = succ && succ.dateKey === dateKey ? succ.count : 0;
+  const estDailySpendInr =
+    succ && succ.dateKey === dateKey ? Math.round(succ.estCostInr * 100) / 100 : 0;
   return {
     dateKey,
     limit: DAILY_AI_REQUEST_BUDGET,
     usedInstance: used,
     remainingInstance: Math.max(0, DAILY_AI_REQUEST_BUDGET - used),
+    successfulScansInstance,
+    estCostPerScanInr: EST_SCAN_COST_INR,
+    estDailySpendInr,
     sharedLimiterActive: isSharedLimiterConfigured(),
   };
 }

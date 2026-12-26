@@ -5,7 +5,10 @@ import {
   DEFAULT_GEMINI_TIMEOUT_MS,
   streamFoodAnalysisWithGemini,
 } from "@/lib/server/gemini";
-import { enforceAiRateAndBudget } from "@/lib/server/rate-limit";
+import {
+  enforceAiRateAndBudget,
+  recordSuccessfulScanTelemetry,
+} from "@/lib/server/rate-limit";
 import { UserProfileSchema, type UserProfile } from "@/types/nutrition";
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB max after client 1024px resize
@@ -229,6 +232,7 @@ export async function POST(request: Request) {
       });
 
       const totalMs = Date.now() - reqStart;
+      recordSuccessfulScanTelemetry(hasImageFile);
       console.info("[NutriVision /api/analyze-food]", {
         bytes: uploadBytes,
         mode: hasImageFile ? "image" : "text",
@@ -296,6 +300,7 @@ export async function POST(request: Request) {
           });
 
           const totalMs = Date.now() - reqStart;
+          recordSuccessfulScanTelemetry(hasImageFile);
           console.info("[NutriVision /api/analyze-food stream]", {
             bytes: uploadBytes,
             mode: hasImageFile ? "image" : "text",
