@@ -45,7 +45,11 @@ import { useAuth } from "@/components/auth-provider";
 import { DailyCoachCard } from "@/components/daily-coach-card";
 import { MyKitchenPanel } from "@/components/my-kitchen-panel";
 import { WeeklyPlanPanel } from "@/components/weekly-plan-panel";
-import { getKitchenRecipes, type FamilyRecipe } from "@/lib/kitchen-memory";
+import {
+  getKitchenRecipes,
+  loadPrivateKitchenRecipesFromCloud,
+  type FamilyRecipe,
+} from "@/lib/kitchen-memory";
 
 const WeeklyTrendsChart = dynamic(
   () =>
@@ -125,15 +129,19 @@ export default function DashboardPage() {
     setSavedCount(getStoredSavedFoods().length);
     setLoading(false);
 
-    const [profRes, scansRes, savedRes] = await Promise.all([
+    const [profRes, scansRes, savedRes, cloudKitchenRes] = await Promise.all([
       loadUserProfile(),
       loadFoodScans(),
       loadSavedFoods(),
+      loadPrivateKitchenRecipesFromCloud(),
     ]);
 
     setProfile(profRes.profile);
     setScans(scansRes.scans);
     setSavedCount(savedRes.items.length);
+    if (cloudKitchenRes && cloudKitchenRes.length > 0) {
+      setKitchenRecipes(cloudKitchenRes);
+    }
     setDataSource(scansRes.source);
   }, []);
 

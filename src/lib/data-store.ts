@@ -598,6 +598,12 @@ export async function loadSavedFoods(): Promise<{
   const cloudItems: CloudAwareSavedFood[] = [];
   for (const row of data) {
     if (!row.snapshot_json) continue;
+    if (
+      typeof row.notes === "string" &&
+      row.notes.startsWith("[MY_KITCHEN_PRIVATE]")
+    ) {
+      continue;
+    }
     cloudItems.push({
       id: row.id,
       scan_id: row.scan_id,

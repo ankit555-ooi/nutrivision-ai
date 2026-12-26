@@ -74,6 +74,8 @@ export const OIL_GHEE_OPTIONS: Array<{
 export interface IndianFoodDbEntry {
   id: string;
   name: string;
+  hindiName?: string;
+  state?: "raw" | "cooked";
   aliases: string[];
   category: string;
   householdUnit: HouseholdUnit;
@@ -101,7 +103,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "roti_wheat",
     name: "Whole-Wheat Roti / Phulka",
-    aliases: ["roti", "chapati", "phulka", "wheat roti", "tawa roti"],
+    hindiName: "गेहूं की रोटी / फुल्का",
+    state: "cooked",
+    aliases: ["roti", "chapati", "phulka", "wheat roti", "tawa roti", "रोटी", "फुल्का", "चपाती", "गेहूं रोटी"],
     category: "Flatbread",
     householdUnit: "roti",
     gramsPerUnit: 35,
@@ -125,7 +129,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "paratha_plain",
     name: "Tawa Paratha (Aloo / Plain)",
-    aliases: ["paratha", "aloo paratha", "gobhi paratha", "lachha"],
+    hindiName: "तवा पराठा",
+    state: "cooked",
+    aliases: ["paratha", "aloo paratha", "gobhi paratha", "lachha", "पराठा", "आलू पराठा"],
     category: "Flatbread",
     householdUnit: "piece",
     gramsPerUnit: 85,
@@ -149,7 +155,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "dal_toor_tadka",
     name: "Yellow Toor / Moong Dal",
-    aliases: ["dal", "toor dal", "dal tadka", "moong dal", "masoor dal", "lentil"],
+    hindiName: "तूर / अरहर दाल तड़का",
+    state: "cooked",
+    aliases: ["dal", "toor dal", "dal tadka", "moong dal", "masoor dal", "lentil", "दाल", "तूर दाल", "अरहर दाल", "दाल तड़का"],
     category: "Dal & Legumes",
     householdUnit: "katori",
     gramsPerUnit: 150,
@@ -173,7 +181,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "rice_steamed",
     name: "Steamed Rice",
-    aliases: ["rice", "chawal", "steamed rice", "basmati", "jeera rice", "white rice"],
+    hindiName: "उबले चावल / भात",
+    state: "cooked",
+    aliases: ["rice", "chawal", "steamed rice", "basmati", "jeera rice", "white rice", "चावल", "भात", "जीरा राइस"],
     category: "Grain",
     householdUnit: "katori",
     gramsPerUnit: 130,
@@ -197,7 +207,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "mixed_veg_sabzi",
     name: "Seasonal Mixed Veg Sabzi",
-    aliases: ["sabzi", "subzi", "mixed veg", "aloo gobhi", "bhindi", "bhaji", "vegetable"],
+    hindiName: "मिक्स वेज सब्जी",
+    state: "cooked",
+    aliases: ["sabzi", "subzi", "mixed veg", "aloo gobhi", "bhindi", "bhaji", "vegetable", "सब्जी", "भाजी"],
     category: "Cooked Vegetables",
     householdUnit: "katori",
     gramsPerUnit: 120,
@@ -221,7 +233,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "paneer_dish",
     name: "Paneer Tikka / Paneer Sabzi",
-    aliases: ["paneer", "paneer tikka", "palak paneer", "kadai paneer", "matar paneer", "cottage cheese"],
+    hindiName: "पनीर सब्जी / पनीर टिक्का",
+    state: "cooked",
+    aliases: ["paneer", "paneer tikka", "palak paneer", "kadai paneer", "matar paneer", "cottage cheese", "पनीर", "मटर पनीर"],
     category: "High-Protein Dairy",
     householdUnit: "katori",
     gramsPerUnit: 140,
@@ -245,7 +259,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "curd_raita",
     name: "Plain Dahi / Curd / Raita",
-    aliases: ["curd", "dahi", "raita", "yogurt"],
+    hindiName: "ताज़ा दही / रायता",
+    state: "cooked",
+    aliases: ["curd", "dahi", "raita", "yogurt", "दही", "रायता", "छाछ"],
     category: "Probiotic Dairy",
     householdUnit: "katori",
     gramsPerUnit: 110,
@@ -269,7 +285,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "salad_kachumber",
     name: "Kachumber / Fresh Salad",
-    aliases: ["salad", "kachumber", "cucumber", "tomato salad", "greens"],
+    hindiName: "कचूमर सलाद / खीरा-टमाटर",
+    state: "raw",
+    aliases: ["salad", "kachumber", "cucumber", "tomato salad", "greens", "कचूमर", "सलाद", "खीरा"],
     category: "Raw Produce",
     householdUnit: "katori",
     gramsPerUnit: 90,
@@ -388,8 +406,10 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   },
   {
     id: "rajma_curry",
-    name: "Rajma / Chole Curry",
-    aliases: ["rajma", "chole", "chana", "kidney beans", "chickpeas"],
+    name: "Rajma / Chole Curry (Cooked)",
+    hindiName: "पका हुआ राजमा / छोले",
+    state: "cooked",
+    aliases: ["rajma", "chole", "chana", "kidney beans", "chickpeas", "राजमा", "छोले"],
     category: "Legumes",
     householdUnit: "katori",
     gramsPerUnit: 160,
@@ -533,7 +553,9 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   {
     id: "ghee_oil_spoon",
     name: "Added Ghee / Cooking Oil",
-    aliases: ["ghee", "butter", "oil"],
+    hindiName: "तेल / देसी घी",
+    state: "raw",
+    aliases: ["ghee", "butter", "oil", "tel", "sarso tel", "घी", "तेल", "सरसों का तेल", "मक्खन"],
     category: "Fats & Oils",
     householdUnit: "spoon",
     gramsPerUnit: 5,
@@ -556,13 +578,427 @@ export const INDIAN_FOOD_DB: IndianFoodDbEntry[] = [
   },
 ];
 
+export const RAW_KITCHEN_INGREDIENTS: IndianFoodDbEntry[] = [
+  {
+    id: "raw_rajma_dry",
+    name: "Dry Rajma / Red Kidney Beans (Raw)",
+    hindiName: "कच्चा राजमा (सूखा)",
+    state: "raw",
+    aliases: ["rajma raw", "dry rajma", "rajma", "kidney beans", "राजमा", "कच्चा राजमा", "लाल राजमा"],
+    category: "Raw Pulses",
+    householdUnit: "g",
+    gramsPerUnit: 1,
+    approxCostInr: 18,
+    per100g: {
+      kcal: 333,
+      protein: 23.6,
+      carbs: 60.0,
+      fat: 0.8,
+      fiber: 15.2,
+      sodiumMg: 12,
+      calciumMg: 143,
+      ironMg: 8.2,
+      magnesiumMg: 140,
+      zincMg: 2.8,
+      potassiumMg: 1406,
+      vitB12Mcg: 0,
+      vitCMg: 0,
+    },
+  },
+  {
+    id: "raw_onion",
+    name: "Onion (Raw)",
+    hindiName: "प्याज (कच्चा)",
+    state: "raw",
+    aliases: ["onion", "pyaaz", "pyaz", "kanda", "प्याज", "कांदा"],
+    category: "Raw Vegetables",
+    householdUnit: "g",
+    gramsPerUnit: 1,
+    approxCostInr: 5,
+    per100g: {
+      kcal: 40,
+      protein: 1.1,
+      carbs: 9.3,
+      fat: 0.1,
+      fiber: 1.7,
+      sodiumMg: 4,
+      calciumMg: 23,
+      ironMg: 0.2,
+      magnesiumMg: 10,
+      zincMg: 0.2,
+      potassiumMg: 146,
+      vitB12Mcg: 0,
+      vitCMg: 7.4,
+    },
+  },
+  {
+    id: "raw_tomato",
+    name: "Tomato (Raw)",
+    hindiName: "टमाटर (कच्चा)",
+    state: "raw",
+    aliases: ["tomato", "tamatar", "टमाटर", "ताजा टमाटर"],
+    category: "Raw Vegetables",
+    householdUnit: "g",
+    gramsPerUnit: 1,
+    approxCostInr: 6,
+    per100g: {
+      kcal: 18,
+      protein: 0.9,
+      carbs: 3.9,
+      fat: 0.2,
+      fiber: 1.2,
+      sodiumMg: 5,
+      calciumMg: 10,
+      ironMg: 0.3,
+      magnesiumMg: 11,
+      zincMg: 0.2,
+      potassiumMg: 237,
+      vitB12Mcg: 0,
+      vitCMg: 14,
+    },
+  },
+  {
+    id: "raw_cooking_oil",
+    name: "Cooking Oil (Mustard / Sunflower / Groundnut)",
+    hindiName: "खाना पकाने का तेल (सरसों / मूंगफली)",
+    state: "raw",
+    aliases: ["oil", "cooking oil", "mustard oil", "tel", "sarso tel", "तेल", "सरसों तेल", "रिफाइंड"],
+    category: "Fats & Oils",
+    householdUnit: "spoon",
+    gramsPerUnit: 5,
+    approxCostInr: 4,
+    per100g: {
+      kcal: 884,
+      protein: 0,
+      carbs: 0,
+      fat: 100,
+      fiber: 0,
+      sodiumMg: 0,
+      calciumMg: 0,
+      ironMg: 0,
+      magnesiumMg: 0,
+      zincMg: 0,
+      potassiumMg: 0,
+      vitB12Mcg: 0,
+      vitCMg: 0,
+    },
+  },
+  {
+    id: "raw_spices_ginger_garlic",
+    name: "Ginger-Garlic Paste & Whole Spices",
+    hindiName: "अदरक-लहसुन व गरम मसाला",
+    state: "raw",
+    aliases: ["spices", "masala", "ginger garlic", "adrak", "lehsun", "haldi", "jeera", "मसाला", "अदरक", "लहसुन", "हल्दी"],
+    category: "Spices & Aromatics",
+    householdUnit: "spoon",
+    gramsPerUnit: 10,
+    approxCostInr: 5,
+    per100g: {
+      kcal: 85,
+      protein: 3.2,
+      carbs: 16.0,
+      fat: 1.2,
+      fiber: 3.5,
+      sodiumMg: 45,
+      calciumMg: 45,
+      ironMg: 3.2,
+      magnesiumMg: 38,
+      zincMg: 0.7,
+      potassiumMg: 320,
+      vitB12Mcg: 0,
+      vitCMg: 8,
+    },
+  },
+  {
+    id: "raw_toor_moong_dal",
+    name: "Dry Toor / Moong Dal (Raw)",
+    hindiName: "कच्ची तूर / मूंग दाल",
+    state: "raw",
+    aliases: ["raw dal", "dry dal", "toor", "moong", "masoor", "arhar", "कच्ची दाल", "मूंग दाल", "तूर"],
+    category: "Raw Pulses",
+    householdUnit: "g",
+    gramsPerUnit: 1,
+    approxCostInr: 15,
+    per100g: {
+      kcal: 343,
+      protein: 22.3,
+      carbs: 60.0,
+      fat: 1.5,
+      fiber: 10.8,
+      sodiumMg: 18,
+      calciumMg: 73,
+      ironMg: 5.8,
+      magnesiumMg: 133,
+      zincMg: 2.5,
+      potassiumMg: 1200,
+      vitB12Mcg: 0,
+      vitCMg: 0,
+    },
+  },
+  {
+    id: "raw_chole_chickpeas",
+    name: "Dry Kabuli Chana / Chole (Raw)",
+    hindiName: "कच्चा छोले / काबुली चना",
+    state: "raw",
+    aliases: ["chole", "chana", "chickpeas", "kabuli chana", "kala chana", "छोले", "चना"],
+    category: "Raw Pulses",
+    householdUnit: "g",
+    gramsPerUnit: 1,
+    approxCostInr: 16,
+    per100g: {
+      kcal: 364,
+      protein: 19.3,
+      carbs: 61.0,
+      fat: 6.0,
+      fiber: 17.4,
+      sodiumMg: 24,
+      calciumMg: 105,
+      ironMg: 6.2,
+      magnesiumMg: 115,
+      zincMg: 3.4,
+      potassiumMg: 875,
+      vitB12Mcg: 0,
+      vitCMg: 4,
+    },
+  },
+  {
+    id: "raw_wheat_atta",
+    name: "Whole Wheat Atta (Raw Flour)",
+    hindiName: "गेहूं का आटा",
+    state: "raw",
+    aliases: ["atta", "aata", "wheat flour", "gehu", "chapati flour", "आटा", "गेहूं का आटा"],
+    category: "Raw Flours",
+    householdUnit: "katori",
+    gramsPerUnit: 100,
+    approxCostInr: 5,
+    per100g: {
+      kcal: 340,
+      protein: 12.1,
+      carbs: 69.4,
+      fat: 1.7,
+      fiber: 11.2,
+      sodiumMg: 3,
+      calciumMg: 48,
+      ironMg: 4.9,
+      magnesiumMg: 125,
+      zincMg: 2.8,
+      potassiumMg: 315,
+      vitB12Mcg: 0,
+      vitCMg: 0,
+    },
+  },
+  {
+    id: "raw_rice_dry",
+    name: "Raw Basmati / White Rice (Dry)",
+    hindiName: "कच्चा बासमती चावल",
+    state: "raw",
+    aliases: ["raw rice", "kacha chawal", "basmati", "dry rice", "कच्चा चावल", "बासमती"],
+    category: "Raw Grains",
+    householdUnit: "katori",
+    gramsPerUnit: 120,
+    approxCostInr: 10,
+    per100g: {
+      kcal: 356,
+      protein: 7.5,
+      carbs: 78.2,
+      fat: 0.6,
+      fiber: 1.0,
+      sodiumMg: 5,
+      calciumMg: 10,
+      ironMg: 0.8,
+      magnesiumMg: 35,
+      zincMg: 1.2,
+      potassiumMg: 115,
+      vitB12Mcg: 0,
+      vitCMg: 0,
+    },
+  },
+  {
+    id: "raw_paneer_fresh",
+    name: "Fresh Paneer Blocks (Uncooked)",
+    hindiName: "कच्चा ताज़ा पनीर",
+    state: "raw",
+    aliases: ["raw paneer", "fresh paneer", "cottage cheese", "ताजा पनीर", "पनीर"],
+    category: "Raw Dairy & Protein",
+    householdUnit: "g",
+    gramsPerUnit: 1,
+    approxCostInr: 45,
+    per100g: {
+      kcal: 265,
+      protein: 18.3,
+      carbs: 3.4,
+      fat: 20.8,
+      fiber: 0,
+      sodiumMg: 25,
+      calciumMg: 480,
+      ironMg: 0.2,
+      magnesiumMg: 18,
+      zincMg: 2.2,
+      potassiumMg: 104,
+      vitB12Mcg: 1.1,
+      vitCMg: 0,
+    },
+  },
+  {
+    id: "raw_soya_chunks",
+    name: "Dry Soya Chunks / Badi",
+    hindiName: "सूखी सोया बड़ी / चंक्स",
+    state: "raw",
+    aliases: ["soya", "soya chunks", "soyabean", "soya badi", "nutrela", "सोया बड़ी", "सोयाबीन"],
+    category: "Raw High-Protein",
+    householdUnit: "g",
+    gramsPerUnit: 1,
+    approxCostInr: 12,
+    per100g: {
+      kcal: 345,
+      protein: 52.0,
+      carbs: 33.0,
+      fat: 0.5,
+      fiber: 13.0,
+      sodiumMg: 15,
+      calciumMg: 350,
+      ironMg: 20.0,
+      magnesiumMg: 220,
+      zincMg: 4.5,
+      potassiumMg: 1790,
+      vitB12Mcg: 0,
+      vitCMg: 0,
+    },
+  },
+  {
+    id: "raw_potato",
+    name: "Potato / Aloo (Raw)",
+    hindiName: "कच्चा आलू",
+    state: "raw",
+    aliases: ["potato", "aloo", "alu", "batata", "आलू"],
+    category: "Raw Vegetables",
+    householdUnit: "piece",
+    gramsPerUnit: 120,
+    approxCostInr: 4,
+    per100g: {
+      kcal: 77,
+      protein: 2.0,
+      carbs: 17.5,
+      fat: 0.1,
+      fiber: 2.2,
+      sodiumMg: 6,
+      calciumMg: 12,
+      ironMg: 0.8,
+      magnesiumMg: 23,
+      zincMg: 0.3,
+      potassiumMg: 421,
+      vitB12Mcg: 0,
+      vitCMg: 19.7,
+    },
+  },
+  {
+    id: "raw_palak",
+    name: "Spinach / Palak (Raw Leaves)",
+    hindiName: "हरा पालक",
+    state: "raw",
+    aliases: ["palak", "spinach", "saag", "पालक", "साग"],
+    category: "Raw Vegetables",
+    householdUnit: "g",
+    gramsPerUnit: 1,
+    approxCostInr: 8,
+    per100g: {
+      kcal: 23,
+      protein: 2.9,
+      carbs: 3.6,
+      fat: 0.4,
+      fiber: 2.2,
+      sodiumMg: 79,
+      calciumMg: 99,
+      ironMg: 2.7,
+      magnesiumMg: 79,
+      zincMg: 0.5,
+      potassiumMg: 558,
+      vitB12Mcg: 0,
+      vitCMg: 28,
+    },
+  },
+  {
+    id: "raw_besan",
+    name: "Besan / Chickpea Flour (Raw)",
+    hindiName: "बेसन",
+    state: "raw",
+    aliases: ["besan", "gram flour", "chickpea flour", "बेसन", "चने का आटा"],
+    category: "Raw Flours",
+    householdUnit: "katori",
+    gramsPerUnit: 95,
+    approxCostInr: 12,
+    per100g: {
+      kcal: 387,
+      protein: 22.4,
+      carbs: 57.8,
+      fat: 6.7,
+      fiber: 10.8,
+      sodiumMg: 64,
+      calciumMg: 45,
+      ironMg: 4.9,
+      magnesiumMg: 166,
+      zincMg: 2.8,
+      potassiumMg: 846,
+      vitB12Mcg: 0,
+      vitCMg: 0,
+    },
+  },
+  {
+    id: "raw_peanuts",
+    name: "Peanuts / Mungfali",
+    hindiName: "मूंगफली",
+    state: "raw",
+    aliases: ["peanut", "peanuts", "mungfali", "moongfali", "singdana", "मूंगफली"],
+    category: "Nuts & Seeds",
+    householdUnit: "spoon",
+    gramsPerUnit: 15,
+    approxCostInr: 8,
+    per100g: {
+      kcal: 567,
+      protein: 25.8,
+      carbs: 16.1,
+      fat: 49.2,
+      fiber: 8.5,
+      sodiumMg: 18,
+      calciumMg: 92,
+      ironMg: 4.6,
+      magnesiumMg: 168,
+      zincMg: 3.3,
+      potassiumMg: 705,
+      vitB12Mcg: 0,
+      vitCMg: 0,
+    },
+  },
+];
+
+export const ALL_KITCHEN_INGREDIENTS: IndianFoodDbEntry[] = [
+  ...RAW_KITCHEN_INGREDIENTS,
+  ...INDIAN_FOOD_DB,
+];
+
+export function findKitchenIngredientById(id: string | null | undefined): IndianFoodDbEntry | null {
+  if (!id) return null;
+  return ALL_KITCHEN_INGREDIENTS.find((e) => e.id === id) ?? null;
+}
+
+export function searchKitchenIngredients(query: string): IndianFoodDbEntry[] {
+  const q = query.toLowerCase().trim();
+  if (!q) return ALL_KITCHEN_INGREDIENTS;
+  return ALL_KITCHEN_INGREDIENTS.filter((entry) => {
+    if (entry.name.toLowerCase().includes(q)) return true;
+    if (entry.hindiName && entry.hindiName.toLowerCase().includes(q)) return true;
+    if (entry.category.toLowerCase().includes(q)) return true;
+    return entry.aliases.some((a) => a.toLowerCase().includes(q));
+  });
+}
+
 export function matchIndianFoodDbItem(name: string): IndianFoodDbEntry | null {
   const lower = name.toLowerCase().trim();
   if (!lower) return null;
   let best: IndianFoodDbEntry | null = null;
   let bestScore = 0;
 
-  for (const entry of INDIAN_FOOD_DB) {
+  for (const entry of ALL_KITCHEN_INGREDIENTS) {
     for (const alias of entry.aliases) {
       if (lower === alias) return entry;
       if (lower.includes(alias) && alias.length > bestScore) {
@@ -622,7 +1058,7 @@ export function extractEditableItems(
   return analysis.identifiedFoods.map((item, idx) => {
     const dbMatch =
       (item.dbFoodId
-        ? INDIAN_FOOD_DB.find((e) => e.id === item.dbFoodId)
+        ? findKitchenIngredientById(item.dbFoodId)
         : null) ?? matchIndianFoodDbItem(item.name);
 
     const gramsPerUnit =
@@ -704,7 +1140,7 @@ export function recalculateAnalysisFromItems(opts: {
     const f = grams / 100;
 
     const db = item.dbFoodId
-      ? INDIAN_FOOD_DB.find((e) => e.id === item.dbFoodId) ?? null
+      ? findKitchenIngredientById(item.dbFoodId)
       : matchIndianFoodDbItem(item.name);
 
     if (db) {
