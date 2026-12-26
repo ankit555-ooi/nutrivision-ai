@@ -330,7 +330,7 @@ export function TodayDailyHome() {
   };
 
   return (
-    <div className="mx-auto max-w-[960px] space-y-5 px-4 pt-4 pb-12 sm:px-6 sm:pt-6">
+    <div className="mx-auto max-w-[960px] space-y-5 overflow-x-hidden px-4 pt-4 pb-12 sm:px-6 sm:pt-6">
       {/* Screen Header: Title + ONE Primary Action (Scan Meal) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
@@ -474,9 +474,9 @@ export function TodayDailyHome() {
             {coachBrief.recommendations.slice(0, 2).map((rec) => (
               <div
                 key={rec.id}
-                className="nv-card-nested flex items-center justify-between gap-3 p-3.5"
+                className="nv-card-nested flex min-w-0 items-center justify-between gap-3 p-3.5"
               >
-                <div className="min-w-0 space-y-0.5">
+                <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="truncate text-sm font-bold text-[var(--nv-ink)]">
                     {rec.title}
                   </div>
