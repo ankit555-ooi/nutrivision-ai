@@ -614,8 +614,8 @@ export function TodayDailyHome() {
         )}
       </section>
 
-      {/* Bottom Cohesive Shortcuts Bar: Plan & Body Journey */}
-      <div className="grid gap-3 sm:grid-cols-2">
+      {/* Bottom Cohesive Shortcuts Bar: Plan, Food DNA & Body Journey */}
+      <div className="grid gap-3 sm:grid-cols-3">
         <Link
           href="/dashboard#weekly-plan"
           className="nv-card flex items-center justify-between gap-3 p-4 transition-colors hover:border-[#059669]"
@@ -628,7 +628,22 @@ export function TodayDailyHome() {
               ₹100/Day Budget Meal Planner
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[var(--nv-ink-muted)]" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--nv-ink-muted)]" />
+        </Link>
+
+        <Link
+          href="/dna"
+          className="nv-card flex items-center justify-between gap-3 p-4 transition-colors hover:border-[#059669]"
+        >
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
+              Signature Report
+            </div>
+            <div className="mt-0.5 text-sm font-bold text-[var(--nv-ink)]">
+              NutriVision Food DNA
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--nv-ink-muted)]" />
         </Link>
 
         <Link
@@ -643,7 +658,7 @@ export function TodayDailyHome() {
               Explore 2D/3D Digestion &amp; Organs
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-[var(--nv-ink-muted)]" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--nv-ink-muted)]" />
         </Link>
       </div>
     </div>

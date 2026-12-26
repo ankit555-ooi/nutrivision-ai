@@ -11,6 +11,7 @@ import {
   Cloud,
   CloudOff,
   Crown,
+  Dna,
   GitCompareArrows,
   History,
   Home,
@@ -47,6 +48,7 @@ import { validateFoodImageFile } from "@/lib/image-utils";
 import { useVoiceDishInput } from "@/lib/use-voice-input";
 
 const SECONDARY_LINKS = [
+  { href: "/dna", label: "Food DNA Showcase", icon: Dna },
   { href: "/overview", label: "Meal Overview & Card", icon: LayoutDashboard },
   { href: "/compare", label: "Compare Meals", icon: GitCompareArrows },
   { href: "/chat", label: "Nutrition Q&A", icon: MessageSquareText },
@@ -537,6 +539,14 @@ function ShellFrame({ children }: { children: ReactNode }) {
                   <div className="mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-[var(--nv-ink-muted)]">
                     Tools &amp; Reports
                   </div>
+                  <Link
+                    href="/dna"
+                    onClick={() => setDrawerOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
+                  >
+                    <Dna className="h-4 w-4 text-[#059669] dark:text-[#34D399]" />
+                    <span>NutriVision Food DNA</span>
+                  </Link>
                   <Link
                     href="/overview"
                     onClick={() => setDrawerOpen(false)}

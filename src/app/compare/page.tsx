@@ -62,6 +62,12 @@ export default function ComparePage() {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const aParam = new URLSearchParams(window.location.search).get("a");
+      if (aParam && aParam.trim()) {
+        queueMicrotask(() => setFoodA(aParam.trim()));
+      }
+    }
     const loadRecent = async () => {
       const { scans } = await loadFoodScans();
       setRecentFoods(

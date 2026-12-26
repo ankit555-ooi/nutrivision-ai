@@ -32,6 +32,7 @@ import { EvidenceBadge, SectionHeader } from "@/components/ui/primitives";
 import { CalorieAndMacroShowcase } from "@/components/calorie-macro-showcase";
 import { VitaminsMineralsPanel } from "@/components/vitamins-minerals-panel";
 import { ShareCardModal } from "@/components/share-card-modal";
+import { FoodDnaCard } from "@/components/food-dna-card";
 
 const MacroDistributionCharts = dynamic(
   () =>
@@ -491,6 +492,13 @@ export function FoodAnalysisDashboard({
       {/* 2. NUTRITIONAL BREAKDOWN CARDS + CALORIE RING */}
       {showMacros && (
         <>
+          <FoodDnaCard
+            analysis={analysis}
+            imageUrl={imageUrl}
+            isIllustrativeExample={isDemo}
+            compact
+          />
+
           <section id="demo-station-macros" className="scroll-mt-28 space-y-4">
             <SectionHeader
               step="01"

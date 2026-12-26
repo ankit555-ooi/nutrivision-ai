@@ -43,6 +43,7 @@ import {
   saveDraftScan,
 } from "@/lib/local-store";
 import { ShareCardModal } from "@/components/share-card-modal";
+import { FoodDnaCard } from "@/components/food-dna-card";
 import { EditableThaliPanel } from "@/components/editable-thali-panel";
 import { PacketLabelAndSafetyCard } from "@/components/packet-label-card";
 import {
@@ -290,7 +291,7 @@ export function HomeCommandCenter() {
   const [plateLensOpen, setPlateLensOpen] = useState(true);
   const [activePlatePin, setActivePlatePin] = useState<number | null>(null);
   const [mobileSection, setMobileSection] = useState<"meal" | "micros" | "health">("meal");
-  const [overviewRightTab, setOverviewRightTab] = useState<"micros" | "health">("micros");
+  const [overviewRightTab, setOverviewRightTab] = useState<"micros" | "health" | "dna">("micros");
 
   // 3D / 2D Body Journey & 12-Second Guided Tour state (8.25 MB GLB loaded strictly on demand)
   const [view3d, setView3d] = useState<"front" | "back">("front");
@@ -1468,10 +1469,35 @@ export function HomeCommandCenter() {
                 >
                   {ov.tabVitaminsBtn}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOverviewRightTab("dna");
+                    setMobileSection("health");
+                  }}
+                  className={`rounded-lg px-3 py-1 font-semibold transition-colors ${
+                    overviewRightTab === "dna"
+                      ? "bg-[#B6842D] text-white dark:bg-[#E5B869] dark:text-[#0B0B0D]"
+                      : "text-[var(--nv-ink-muted)] hover:text-[var(--nv-ink)]"
+                  }`}
+                >
+                  Food DNA
+                </button>
               </div>
             </div>
 
-            {overviewRightTab === "health" ? (
+            {overviewRightTab === "dna" ? (
+              <div className="flex-1">
+                <FoodDnaCard
+                  analysis={activeAnalysis}
+                  imageUrl={activeImageUrl}
+                  isIllustrativeExample={!liveAnalysis}
+                  onAnalysisChange={handleDraftRecalculated}
+                  onOpenBodyJourney={() => setHomeTab("anatomy")}
+                  compact
+                />
+              </div>
+            ) : overviewRightTab === "health" ? (
               <section
                 aria-label="Health Verdict, Benefits and Disease Risks"
                 className="nv-card flex flex-1 flex-col justify-between gap-3 p-4 sm:p-5"
