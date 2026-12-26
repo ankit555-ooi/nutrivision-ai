@@ -1054,6 +1054,21 @@ export function HomeProScanner() {
                   )}
                 </div>
 
+                {coachBrief && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--nv-border)] pt-1.5 text-[11px]">
+                    <span className="truncate text-[var(--nv-ink-muted)]">
+                      <strong className="text-[#059669] dark:text-[#34D399]">Next Coach Idea:</strong>{" "}
+                      {coachBrief.quickSuggestionTitle}
+                    </span>
+                    <Link
+                      href="/dashboard#daily-coach"
+                      className="shrink-0 font-bold text-[#059669] hover:underline dark:text-[#34D399]"
+                    >
+                      Daily Coach &rarr;
+                    </Link>
+                  </div>
+                )}
+
                 {kitchenRecipes.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--nv-border)] pt-1.5">
                     <span className="text-[10.5px] font-semibold text-[var(--nv-gold)]">

@@ -30,6 +30,7 @@ import {
   loadFoodScans,
   loadSavedFoods,
   loadUserProfile,
+  saveUserProfile,
   type CloudAwareScan,
 } from "@/lib/data-store";
 import {
@@ -503,6 +504,19 @@ export default function DashboardPage() {
         profile={profile ?? DEFAULT_PROFILE}
         scans={scans}
         onQuickLogQuery={(q) => router.push(`/scanner?q=${encodeURIComponent(q)}`)}
+        onMealLogged={() => void loadDashboard()}
+        onToggleAllergy={(allergy) => {
+          const base = profile ?? DEFAULT_PROFILE;
+          const has = base.food_allergies.includes(allergy);
+          const nextProfile: UserProfile = {
+            ...base,
+            food_allergies: has
+              ? base.food_allergies.filter((a) => a !== allergy)
+              : [...base.food_allergies, allergy],
+          };
+          setProfile(nextProfile);
+          void saveUserProfile(nextProfile).catch(() => {});
+        }}
       />
 
       <MyKitchenPanel
