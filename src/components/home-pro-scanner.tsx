@@ -1019,14 +1019,14 @@ export function HomeProScanner() {
               )}
             </button>
 
-            <div className="flex items-center justify-between text-[11.5px] text-[var(--nv-ink-muted)]">
-              <span>{sc.footerHint}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--nv-ink-muted)]">
+              <span>{sc.footerHint} • 5 free/day</span>
               <div className="flex items-center gap-3 font-semibold">
+                <Link href="/dashboard#weekly-plan" className="text-[#059669] hover:underline dark:text-[#34D399]">
+                  {language === "hi" ? "साप्ताहिक प्लान" : "Weekly Plan"}
+                </Link>
                 <Link href="/overview?tab=anatomy" className="hover:text-[#059669] dark:hover:text-[#34D399]">
                   {copy.nav.anatomy3d}
-                </Link>
-                <Link href="/feedback" className="hover:text-[#059669] dark:hover:text-[#34D399]">
-                  {copy.nav.feedback}
                 </Link>
                 <Link href="/qr" className="hover:text-[#059669] dark:hover:text-[#34D399]">
                   {copy.nav.dockGetApp}

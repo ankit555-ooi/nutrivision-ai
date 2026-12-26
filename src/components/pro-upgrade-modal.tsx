@@ -116,7 +116,11 @@ export function ProUpgradeModal({
           <div className="mt-4 rounded-xl border border-[#10B981]/40 bg-[#10B981]/12 px-4 py-2.5 text-center text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
             {p.waitlistDone}
           </div>
-        ) : null}
+        ) : (
+          <div className="mt-4 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3.5 py-2 text-[11px] text-[var(--nv-ink-muted)]">
+            <strong className="text-[var(--nv-ink)]">Sustainable ₹149/mo promise:</strong> Safety checks &amp; corrections always remain free. Fair-use daily scan limits prevent runaway server costs while funding ongoing weekly plan &amp; sync value.
+          </div>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--nv-border)] pt-3">
           <button

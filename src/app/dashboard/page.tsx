@@ -20,6 +20,7 @@ import {
   User,
 } from "lucide-react";
 import {
+  DEFAULT_PROFILE,
   getStoredProfile,
   getStoredSavedFoods,
   getStoredScans,
@@ -39,6 +40,7 @@ import {
 import { EmptyState } from "@/components/ui/primitives";
 import { CloudStatusBanner } from "@/components/cloud-status-banner";
 import { useAuth } from "@/components/auth-provider";
+import { WeeklyPlanPanel } from "@/components/weekly-plan-panel";
 
 const WeeklyTrendsChart = dynamic(
   () =>
@@ -480,6 +482,9 @@ export default function DashboardPage() {
           </div>
         </section>
       </div>
+
+      {/* Adaptive Weekly Plan Promise (₹149/mo Pro Showcase powered by real logged meals) */}
+      <WeeklyPlanPanel profile={profile ?? DEFAULT_PROFILE} scans={scans} />
 
       {/* Recent Scans */}
       <section>
