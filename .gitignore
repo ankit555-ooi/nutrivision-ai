@@ -1,0 +1,22 @@
+﻿node_modules/
+.next/
+.env
+.env.*
+!.env.example
+dist/
+build/
+.vercel
+
+# Android build artifacts & private release signing keys (NEVER commit)
+android/.gradle/
+android/build/
+android/app/build/
+android/keystore.properties
+*.jks
+*.keystore
+
+# Local scratch & external tooling archives
+-w
+Mobile_Vulnerability_Scanner.zip
+mobile-vulnerability-scanner/
+capacitor-shell/

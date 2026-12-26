@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --nv-bg: #f4f6f4;
+  --nv-surface: #ffffff;
+  --nv-surface-nested: #f7f9f7;
+  --nv-surface-muted: #ebf0ec;
+  --nv-badge-bg: #edf2ee;
+  --nv-track: #dfe6e1;
+  --nv-gold: #059669;
+  --nv-gold-hover: #047857;
+  --nv-gold-soft: #e6f7f0;
+  --nv-gold-ink: #ffffff;
+  --nv-amber: #b45309;
+  --nv-coral: #dc2626;
+  --nv-coral-soft: #feeceb;
+  --nv-forest: #059669;
+  --nv-forest-hover: #047857;
+  --nv-mint: #e6f7f0;
+  --nv-mint-strong: #cdeee0;
+  --nv-fresh: #059669;
+  --nv-fresh-deep: #047857;
+  --nv-accent: #059669;
+  --nv-warm: #dc2626;
+  --nv-ink: #0f1714;
+  --nv-ink-muted: #55635d;
+  --nv-border: #dde4df;
+  --nv-border-hover: #c5d1c8;
+  --nv-warning-bg: #fef3c7;
+  --nv-warning-ink: #92400e;
+  --nv-danger-bg: #fee2e2;
+  --nv-danger-ink: #991b1b;
+}
+
+.dark {
+  color-scheme: dark;
+  --nv-bg: #07090b;
+  --nv-surface: #101418;
+  --nv-surface-nested: #151b20;
+  --nv-surface-muted: #1b2229;
+  --nv-badge-bg: #182026;
+  --nv-track: #1f2830;
+  --nv-gold: #34d399;
+  --nv-gold-hover: #6ee7b7;
+  --nv-gold-soft: #0f281f;
+  --nv-gold-ink: #04140e;
+  --nv-amber: #f3ca7a;
+  --nv-coral: #f87171;
+  --nv-coral-soft: #2a1416;
+  --nv-forest: #10b981;
+  --nv-forest-hover: #34d399;
+  --nv-mint: #0f281f;
+  --nv-mint-strong: #173b2d;
+  --nv-fresh: #10b981;
+  --nv-fresh-deep: #059669;
+  --nv-accent: #34d399;
+  --nv-warm: #f87171;
+  --nv-ink: #f4f7f5;
+  --nv-ink-muted: #8b9a94;
+  --nv-border: #1e262d;
+  --nv-border-hover: #2d3943;
+  --nv-warning-bg: #261e10;
+  --nv-warning-ink: #f3ca7a;
+  --nv-danger-bg: #2a1316;
+  --nv-danger-ink: #fca5a5;
+}
+
+@theme inline {
+  --color-background: var(--nv-bg);
+  --color-foreground: var(--nv-ink);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--nv-bg);
+  color: var(--nv-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes nvScanSweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
+@layer components {
+  .nv-serif {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  .nv-card {
+    background-color: var(--nv-surface);
+    border: 1px solid var(--nv-border);
+    border-radius: 1.25rem;
+    color: var(--nv-ink);
+    box-shadow: 0 2px 10px -4px rgba(15, 23, 20, 0.06);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .dark .nv-card {
+    background: linear-gradient(180deg, #12171c 0%, #0e1216 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.055),
+      0 18px 40px -22px rgba(0, 0, 0, 0.85);
+  }
+
+  .nv-card-nested {
+    background-color: var(--nv-surface-nested);
+    border: 1px solid var(--nv-border);
+    border-radius: 1rem;
+    color: var(--nv-ink);
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .dark .nv-card-nested {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .nv-card-nested:hover {
+    border-color: var(--nv-border-hover);
+  }
+
+  .nv-dark-panel {
+    background-color: #101418;
+    border: 1px solid #1e262d;
+    border-radius: 1.25rem;
+    color: #f4f7f5;
+  }
+
+  .nv-pill {
+    background-color: var(--nv-gold-soft);
+    color: var(--nv-gold);
+    border-radius: 9999px;
+  }
+
+  .nv-scan-beam {
+    animation: nvScanSweep 2.8s ease-in-out infinite;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f1714 !important;
+  }
+}

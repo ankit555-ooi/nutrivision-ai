@@ -1,0 +1,477 @@
+export type AppLanguage = "en" | "hi";
+
+export interface AppCopy {
+  nav: {
+    scan: string;
+    results: string;
+    anatomy3d: string;
+    compare: string;
+    feedback: string;
+    more: string;
+    searchPlaceholder: string;
+    listening: string;
+    guest: string;
+    localProfile: string;
+    cloudSynced: string;
+    switchAccount: string;
+    proLabel: string;
+    dockScan: string;
+    dockResults: string;
+    dockBody: string;
+    dockExpiry: string;
+    dockGetApp: string;
+  };
+  welcome: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    chooseLangLabel: string;
+    hindiLabel: string;
+    hindiHint: string;
+    englishLabel: string;
+    englishHint: string;
+    continueGuest: string;
+    continueGuestHint: string;
+    googleBtn: string;
+    signInOrJoin: string;
+    signInTab: string;
+    createTab: string;
+    magicTab: string;
+    backToChoice: string;
+    emailPlaceholder: string;
+    passwordPlaceholder: string;
+    namePlaceholder: string;
+    submitSignIn: string;
+    submitCreate: string;
+    submitMagic: string;
+    trustLine: string;
+  };
+  scanner: {
+    lensBadge: string;
+    cameraBtn: string;
+    closeCam: string;
+    galleryBtn: string;
+    captureBtn: string;
+    retakeBtn: string;
+    snapTitle: string;
+    snapDesc: string;
+    openCam: string;
+    uploadPhoto: string;
+    samplesLabel: string;
+    resultsLink: string;
+    scanHeading: string;
+    scanSub: string;
+    aiBadge: string;
+    inputPlaceholder: string;
+    mealTimeLabel: string;
+    weightLabel: string;
+    weightPlaceholder: string;
+    breakfast: string;
+    lunch: string;
+    dinner: string;
+    snack: string;
+    capHealthTitle: string;
+    capHealthDesc: string;
+    capFreshTitle: string;
+    capFreshDesc: string;
+    capBodyTitle: string;
+    capBodyDesc: string;
+    ctaAnalyze: string;
+    footerHint: string;
+    presets: [string, string, string, string];
+  };
+  overview: {
+    tabMeal: string;
+    tabHealth: string;
+    tabVitamins: string;
+    tabHealthyBtn: string;
+    tabVitaminsBtn: string;
+    liveScan: string;
+    sampleProfile: string;
+    tapItems: string;
+    dailyCaloriesSuffix: string;
+    aboutRange: string;
+    protein: string;
+    carbs: string;
+    fats: string;
+    fiber: string;
+    packaged: string;
+    freshFood: string;
+    checkExpirySwaps: string;
+    fullDetails: string;
+    isHealthyEyebrow: string;
+    yesHealthy: string;
+    limitFood: string;
+    benefitsTitle: string;
+    risksTitle: string;
+    swapLabel: string;
+    bodyEffectsLabel: string;
+    goodTag: string;
+    harmfulTag: string;
+    eduNote: string;
+    viewVitamins: string;
+    see3DBody: string;
+    microTitle: string;
+    microSub: string;
+    filterAll: string;
+    filterMinerals: string;
+    filterVitamins: string;
+    dailyNeed: string;
+    anatomyScanTitle: string;
+    anatomyPlaceholder: string;
+    anatomyBtn: string;
+    anatomyHintGood: string;
+    anatomyHintBad: string;
+    anatomyHintTap: string;
+    backToOverview: string;
+    isoImpact: string;
+    isoGreen: string;
+    isoRed: string;
+    isoFull: string;
+  };
+  proModal: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    freeTitle: string;
+    freePrice: string;
+    freePoints: string[];
+    proTitle: string;
+    proPrice: string;
+    proPoints: string[];
+    waitlistBtn: string;
+    waitlistDone: string;
+    closeBtn: string;
+  };
+}
+
+export const COPY_BY_LANG: Record<AppLanguage, AppCopy> = {
+  en: {
+    nav: {
+      scan: "Scan",
+      results: "Results",
+      anatomy3d: "3D Body",
+      compare: "Compare",
+      feedback: "Feedback",
+      more: "More",
+      searchPlaceholder: "Search meals or ingredients...",
+      listening: "Listening for dish name...",
+      guest: "Guest",
+      localProfile: "Guest mode • Local",
+      cloudSynced: "Cloud synced",
+      switchAccount: "Sign in / Switch",
+      proLabel: "Pro",
+      dockScan: "Scan",
+      dockResults: "Results",
+      dockBody: "3D Body",
+      dockExpiry: "Expiry",
+      dockGetApp: "Get App",
+    },
+    welcome: {
+      eyebrow: "AI FOOD & 3D BODY INTELLIGENCE",
+      title: "Eat smarter with instant clarity",
+      subtitle:
+        "Choose your comfortable language and start scanning Indian meals or food packets in seconds.",
+      chooseLangLabel: "1. Choose Language / अपनी भाषा चुनें",
+      hindiLabel: "हिंदी (Hindi)",
+      hindiHint: "सरल हिंदी में भोजन, स्वास्थ्य और 3D रिपोर्ट",
+      englishLabel: "English",
+      englishHint: "Nutrition, expiry & 3D organ view in English",
+      continueGuest: "Continue as Guest",
+      continueGuestHint: "Instant access • No signup needed",
+      googleBtn: "Continue with Google",
+      signInOrJoin: "Sign In with Email or Create Account",
+      signInTab: "Sign In",
+      createTab: "Create Account",
+      magicTab: "Email Link",
+      backToChoice: "Back",
+      emailPlaceholder: "you@example.com",
+      passwordPlaceholder: "Password (min 6 chars)",
+      namePlaceholder: "Your Name",
+      submitSignIn: "Sign In & Enter App",
+      submitCreate: "Create Account & Enter",
+      submitMagic: "Send Magic Login Link",
+      trustLine: "Free meal scanner • Switch language anytime • Pro cloud plans ready",
+    },
+    scanner: {
+      lensBadge: "Optical Lens",
+      cameraBtn: "Camera",
+      closeCam: "Close Cam",
+      galleryBtn: "Gallery",
+      captureBtn: "Capture & Scan Meal",
+      retakeBtn: "Retake",
+      snapTitle: "Snap a Plate or Food Label",
+      snapDesc:
+        "Instant calories, health %, expiry date & 3D body mapping — or type below.",
+      openCam: "Open Camera",
+      uploadPhoto: "Upload Photo",
+      samplesLabel: "Samples:",
+      resultsLink: "Results",
+      scanHeading: "Scan Any Meal",
+      scanSub:
+        "Type a meal, speak it, or snap a photo for instant nutrition & 3D body insights.",
+      aiBadge: "AI Vision",
+      inputPlaceholder: "e.g. 2 rotis dal tadka, samosa, or paneer tikka…",
+      mealTimeLabel: "Meal Time",
+      weightLabel: "Weight (opt)",
+      weightPlaceholder: "e.g. 350g",
+      breakfast: "Breakfast",
+      lunch: "Lunch",
+      dinner: "Dinner",
+      snack: "Snack",
+      capHealthTitle: "Health %",
+      capHealthDesc: "Score, benefits & disease risks",
+      capFreshTitle: "Fresh / EXP",
+      capFreshDesc: "Pack expiry or safe hours",
+      capBodyTitle: "3D Body",
+      capBodyDesc: "Green helps • Red strains",
+      ctaAnalyze: "Check Meal Health & Nutrition",
+      footerHint: "Works with photos, labels or text",
+      presets: [
+        "2 rotis, dal tadka & salad",
+        "Masala dosa with sambar",
+        "Rajma chawal & onion",
+        "Fried samosa & jalebi",
+      ],
+    },
+    overview: {
+      tabMeal: "Meal & Macros",
+      tabHealth: "Health & Risks",
+      tabVitamins: "Vitamins",
+      tabHealthyBtn: "Healthy? Benefits & Risks",
+      tabVitaminsBtn: "Vitamins & Minerals",
+      liveScan: "Live Scan",
+      sampleProfile: "Indian Meal Profile",
+      tapItems: "Tap Items",
+      dailyCaloriesSuffix: "% of daily calories",
+      aboutRange: "About",
+      protein: "Protein",
+      carbs: "Carbs",
+      fats: "Fats",
+      fiber: "Fiber",
+      packaged: "Packaged",
+      freshFood: "Fresh Food",
+      checkExpirySwaps: "Check Expiry & Swaps",
+      fullDetails: "Full Details",
+      isHealthyEyebrow: "Is This Meal Healthy?",
+      yesHealthy: "Yes, Healthy Choice",
+      limitFood: "Eat Sparingly / Limit",
+      benefitsTitle: "Health Benefits",
+      risksTitle: "Possible Health & Disease Risks",
+      swapLabel: "Healthier Swap:",
+      bodyEffectsLabel: "3D Body Effects:",
+      goodTag: "Good",
+      harmfulTag: "Harmful",
+      eduNote: "Educational nutrition & risk guide — not medical diagnosis.",
+      viewVitamins: "View Vitamins →",
+      see3DBody: "See on 3D Body →",
+      microTitle: "Key Vitamins & Minerals",
+      microSub:
+        "How much of your daily vitamin & mineral need this meal gives — tap any ring to see where it helps in your body",
+      filterAll: "All",
+      filterMinerals: "Minerals",
+      filterVitamins: "Vitamins",
+      dailyNeed: "Daily Need",
+      anatomyScanTitle: "3D Scan Effect:",
+      anatomyPlaceholder: "Test food on 3D (e.g. Fried Samosa)...",
+      anatomyBtn: "Show on 3D Body",
+      anatomyHintGood: "Green",
+      anatomyHintBad: "Red",
+      anatomyHintTap:
+        "Tap any muscle, bone, or organ below to see what foods keep it healthier.",
+      backToOverview: "← Back to Overview",
+      isoImpact: "Impact Only",
+      isoGreen: "Green (Good)",
+      isoRed: "Red (Harmful)",
+      isoFull: "Full Body",
+    },
+    proModal: {
+      badge: "NUTRIVISION PLUS",
+      title: "Built to Scale & Earn",
+      subtitle:
+        "Keep everyday scanning 100% free — unlock Pro plans for families, fitness coaches & clinics.",
+      freeTitle: "Free Forever",
+      freePrice: "₹0 / mo",
+      freePoints: [
+        "Instant plate photo & Hindi/English dish scan",
+        "Health % score, disease risks & expiry check",
+        "Interactive Green/Red 3D organ viewer",
+      ],
+      proTitle: "NutriVision Pro",
+      proPrice: "₹149 / mo",
+      proPoints: [
+        "Unlimited AI Dietitian Q&A & custom Indian diet charts",
+        "Family profiles (up to 5 members) + Cloud Sync",
+        "Export clean PDF nutrition & allergy reports",
+        "Priority ultra-fast vision analysis",
+      ],
+      waitlistBtn: "Notify Me for Pro Launch",
+      waitlistDone: "Saved! You're on the NutriVision Pro early-access list.",
+      closeBtn: "Continue Free",
+    },
+  },
+  hi: {
+    nav: {
+      scan: "स्कैन",
+      results: "रिपोर्ट",
+      anatomy3d: "3D शरीर",
+      compare: "तुलना",
+      feedback: "सुझाव",
+      more: "अधिक",
+      searchPlaceholder: "खाना या सामग्री लिखें...",
+      listening: "बोलिए, हम सुन रहे हैं...",
+      guest: "अतिथि",
+      localProfile: "अतिथि मोड • लोकल",
+      cloudSynced: "क्लाउड सेव",
+      switchAccount: "लॉगिन / बदलें",
+      proLabel: "Pro",
+      dockScan: "स्कैन",
+      dockResults: "रिपोर्ट",
+      dockBody: "3D शरीर",
+      dockExpiry: "एक्सपायरी",
+      dockGetApp: "ऐप लें",
+    },
+    welcome: {
+      eyebrow: "AI भोजन और 3D स्वास्थ्य गाइड",
+      title: "सही खान-पान की तुरंत और आसान पहचान",
+      subtitle:
+        "अपनी पसंद की भाषा चुनें और भारतीय खाने या पैकेट की जांच सेकंडों में शुरू करें।",
+      chooseLangLabel: "1. भाषा चुनें / Choose Language",
+      hindiLabel: "हिंदी (Hindi)",
+      hindiHint: "सरल हिंदी में कैलोरी, स्वास्थ्य और 3D शरीर रिपोर्ट",
+      englishLabel: "English",
+      englishHint: "View nutrition, expiry & 3D organs in English",
+      continueGuest: "अतिथि के रूप में शुरू करें",
+      continueGuestHint: "तुरंत उपयोग करें • बिना लॉगिन",
+      googleBtn: "Google से लॉगिन करें",
+      signInOrJoin: "ईमेल से लॉगिन या मुफ़्त खाता बनाएं",
+      signInTab: "लॉगिन",
+      createTab: "नया खाता",
+      magicTab: "ईमेल लिंक",
+      backToChoice: "वापस",
+      emailPlaceholder: "aapka@email.com",
+      passwordPlaceholder: "पासवर्ड (कम से कम 6 अक्षर)",
+      namePlaceholder: "आपका पूरा नाम",
+      submitSignIn: "लॉगिन करें और आगे बढ़ें",
+      submitCreate: "खाता बनाएं और शुरू करें",
+      submitMagic: "लॉगिन लिंक ईमेल करें",
+      trustLine: "मुफ़्त फ़ूड स्कैनर • कभी भी भाषा बदलें • प्रो प्लान तैयार",
+    },
+    scanner: {
+      lensBadge: "ऑप्टिकल लेंस",
+      cameraBtn: "कैमरा",
+      closeCam: "बंद करें",
+      galleryBtn: "गैलरी",
+      captureBtn: "फ़ोटो खींचें और जांचें",
+      retakeBtn: "दोबारा लें",
+      snapTitle: "थाली या खाने के पैकेट की फ़ोटो लें",
+      snapDesc:
+        "तुरंत कैलोरी, सेहत %, एक्सपायरी तारीख और 3D असर जानें — या नीचे लिखें।",
+      openCam: "कैमरा खोलें",
+      uploadPhoto: "फ़ोटो अपलोड करें",
+      samplesLabel: "उदाहरण:",
+      resultsLink: "रिपोर्ट देखें",
+      scanHeading: "कोई भी भोजन स्कैन करें",
+      scanSub:
+        "खाने का नाम लिखें, बोलें या फ़ोटो लें — तुरंत स्वास्थ्य और 3D असर देखें।",
+      aiBadge: "AI विज़न",
+      inputPlaceholder: "जैसे: 2 रोटी दाल तड़का, समोसा, या पनीर टिक्का…",
+      mealTimeLabel: "भोजन का समय",
+      weightLabel: "वज़न (वैकल्पिक)",
+      weightPlaceholder: "जैसे 350g",
+      breakfast: "नाश्ता",
+      lunch: "दोपहर",
+      dinner: "रात",
+      snack: "स्नैक",
+      capHealthTitle: "सेहत %",
+      capHealthDesc: "स्कोर, लाभ और बीमारी के खतरे",
+      capFreshTitle: "ताज़गी / EXP",
+      capFreshDesc: "पैकेट एक्सपायरी या सुरक्षित समय",
+      capBodyTitle: "3D शरीर",
+      capBodyDesc: "हरा = अच्छा • लाल = नुकसान",
+      ctaAnalyze: "भोजन की सेहत और पोषण जांचें",
+      footerHint: "फ़ोटो, लेबल या नाम से काम करता है",
+      presets: [
+        "2 रोटी, दाल तड़का और सलाद",
+        "मसाला डोसा और सांभर",
+        "राजमा चावल और प्याज",
+        "तला हुआ समोसा और जलेबी",
+      ],
+    },
+    overview: {
+      tabMeal: "भोजन और मैक्रो",
+      tabHealth: "सेहत और खतरे",
+      tabVitamins: "विटामिन",
+      tabHealthyBtn: "स्वस्थ? लाभ और खतरे",
+      tabVitaminsBtn: "विटामिन और मिनरल्स",
+      liveScan: "लाइव स्कैन",
+      sampleProfile: "भारतीय थाली उदाहरण",
+      tapItems: "आइटम देखें",
+      dailyCaloriesSuffix: "% दैनिक कैलोरी का",
+      aboutRange: "लगभग",
+      protein: "प्रोटीन",
+      carbs: "कार्ब्स",
+      fats: "फैट",
+      fiber: "फाइबर",
+      packaged: "पैकेट बंद",
+      freshFood: "ताज़ा भोजन",
+      checkExpirySwaps: "एक्सपायरी और विकल्प देखें",
+      fullDetails: "पूरी जानकारी",
+      isHealthyEyebrow: "क्या यह भोजन स्वस्थ है?",
+      yesHealthy: "हाँ, यह स्वस्थ विकल्प है",
+      limitFood: "कम मात्रा में खाएं / सावधानी",
+      benefitsTitle: "स्वास्थ्य लाभ (Benefits)",
+      risksTitle: "संभावित स्वास्थ्य और बीमारी के खतरे",
+      swapLabel: "बेहतर विकल्प:",
+      bodyEffectsLabel: "3D शरीर पर असर:",
+      goodTag: "अच्छा",
+      harmfulTag: "हानिकारक",
+      eduNote: "शैक्षिक पोषण जानकारी — यह डॉक्टरी सलाह नहीं है।",
+      viewVitamins: "विटामिन देखें →",
+      see3DBody: "3D शरीर पर देखें →",
+      microTitle: "मुख्य विटामिन और मिनरल्स",
+      microSub:
+        "यह भोजन आपकी रोज़ की कितनी जरूरत पूरी करता है — 3D शरीर पर देखने के लिए किसी भी रिंग पर टैप करें",
+      filterAll: "सभी",
+      filterMinerals: "मिनरल्स",
+      filterVitamins: "विटामिन",
+      dailyNeed: "दैनिक जरूरत",
+      anatomyScanTitle: "3D जांच असर:",
+      anatomyPlaceholder: "3D पर कोई खाना जांचें (जैसे समोसा)...",
+      anatomyBtn: "3D शरीर पर दिखाएं",
+      anatomyHintGood: "हरा रंग",
+      anatomyHintBad: "लाल रंग",
+      anatomyHintTap:
+        "यह जानने के लिए कि किस अंग के लिए क्या खाएं, नीचे किसी भी हिस्से पर टैप करें।",
+      backToOverview: "← रिपोर्ट पर वापस जाएं",
+      isoImpact: "मुख्य असर",
+      isoGreen: "हरा (फायदेमंद)",
+      isoRed: "लाल (हानिकारक)",
+      isoFull: "पूरा शरीर",
+    },
+    proModal: {
+      badge: "NUTRIVISION PRO",
+      title: "फ़ैमिली और बिज़नेस के लिए प्रो प्लान",
+      subtitle:
+        "सामान्य स्कैनिंग हमेशा मुफ़्त है — फ़ैमिली चार्ट, PDF रिपोर्ट और अनलिमिटेड AI गाइड के लिए Pro चुनें।",
+      freeTitle: "हमेशा मुफ़्त",
+      freePrice: "₹0 / माह",
+      freePoints: [
+        "हिंदी और अंग्रेज़ी में तुरंत फ़ूड व पैकेट स्कैन",
+        "सेहत % स्कोर, बीमारी के खतरे और एक्सपायरी जांच",
+        "हरा/लाल 3D शरीर और अंगों का असर",
+      ],
+      proTitle: "NutriVision Pro",
+      proPrice: "₹149 / माह",
+      proPoints: [
+        "अनलिमिटेड AI डाइट सवाल और कस्टम भारतीय डाइट प्लान",
+        "परिवार के 5 सदस्यों तक के लिए अलग प्रोफ़ाइल और क्लाउड सिंक",
+        "डॉक्टर/कोच के लिए साफ़ PDF पोषण रिपोर्ट डाउनलोड",
+        "सुपर-फ़ास्ट प्रायोरिटी AI स्कैनिंग",
+      ],
+      waitlistBtn: "Pro लॉन्च पर सूचना पाएं",
+      waitlistDone: "धन्यवाद! आप NutriVision Pro की अर्ली-एक्सेस सूची में जुड़ गए हैं।",
+      closeBtn: "मुफ़्त जारी रखें",
+    },
+  },
+};

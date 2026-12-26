@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="420mm" viewBox="0 0 1240 1754" role="img" aria-labelledby="title desc">
+  <title id="title">NutriVision AI science exhibition poster</title>
+  <desc id="desc">An exhibition poster showing how NutriVision AI turns a food photo into an uncertainty-aware educational nutrition estimate.</desc>
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102f25"/><stop offset="1" stop-color="#1c5140"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6f27b"/><stop offset="1" stop-color="#8bcb88"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#173d2f" flood-opacity=".10"/></filter>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#ffffff" opacity=".16"/></pattern>
+  </defs>
+  <rect width="1240" height="1754" fill="#f5f7f0"/>
+  <!-- Hero -->
+  <path d="M0 0h1240v436c-190 49-395 62-620 47C385 470 189 447 0 485z" fill="url(#hero)"/>
+  <path d="M0 0h1240v436c-190 49-395 62-620 47C385 470 189 447 0 485z" fill="url(#dots)"/>
+  <circle cx="1115" cy="70" r="170" fill="#8bcb88" opacity=".08"/>
+  <circle cx="75" cy="400" r="105" fill="#d6f27b" opacity=".07"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="76" y="62" width="410" height="42" rx="21" fill="#d6f27b"/>
+    <text x="98" y="90" font-size="18" font-weight="700" fill="#102f25" letter-spacing="1.4">SCIENCE EXHIBITION  •  AI + NUTRITION</text>
+    <text x="76" y="190" font-size="81" font-weight="800" fill="#ffffff" letter-spacing="-2">NUTRIVISION</text>
+    <text x="76" y="278" font-size="81" font-weight="800" fill="#d6f27b" letter-spacing="-2">AI</text>
+    <text x="76" y="334" font-size="28" font-weight="600" fill="#e7f4e8">See the science on your plate.</text>
+    <text x="76" y="377" font-size="21" fill="#c3ddd0">A meal photo becomes a transparent, educational nutrition estimate.</text>
+    <text x="76" y="411" font-size="17" fill="#a8c7b6">COMPUTER VISION  /  NUTRITION SCIENCE  /  RESPONSIBLE AI</text>
+  </g>
+  <!-- Illustrated meal bowl -->
+  <g transform="translate(927 237)" filter="url(#shadow)">
+    <circle r="190" fill="#ffffff" opacity=".12"/>
+    <circle r="158" fill="#fffdf7"/>
+    <circle r="140" fill="#e9dfc9"/>
+    <circle r="126" fill="#fffdf7"/>
+    <path d="M-110-12c19-69 73-98 126-83 41 11 65 45 77 82-48 28-134 35-203 1z" fill="#f2a46e" stroke="#d57b50" stroke-width="5"/>
+    <path d="M-103 33c26-26 63-33 96-18 25 11 40 32 48 58-40 29-107 28-144-2z" fill="#72a96a"/>
+    <path d="M49 37c33-37 78-45 101-15 16 22 5 57-18 78-29-3-68-28-83-63z" fill="#5d9b5b"/>
+    <ellipse cx="47" cy="-70" rx="42" ry="24" fill="#f7d77c" transform="rotate(-28 47 -70)"/>
+    <circle cx="-42" cy="78" r="13" fill="#f4ca64"/><circle cx="-70" cy="45" r="9" fill="#b8d67a"/>
+    <circle cx="80" cy="-92" r="7" fill="#ffffff" opacity=".8"/><circle cx="-83" cy="-60" r="6" fill="#ffffff" opacity=".8"/>
+    <path d="M-159 126c74 46 241 48 318 0" fill="none" stroke="#ffffff" stroke-width="7" opacity=".65"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="1">
+    <rect x="801" y="54" width="162" height="35" rx="17" fill="#ffffff" opacity=".13"/><text x="824" y="77" fill="#ffffff">PHOTO IN</text>
+    <rect x="1000" y="362" width="173" height="35" rx="17" fill="#d6f27b"/><text x="1024" y="385" fill="#102f25">INSIGHT OUT</text>
+  </g>
+  <!-- Sample estimate strip -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="76" y="539" font-size="17" font-weight="700" fill="#4c9a52" letter-spacing="2">A SAMPLE ANALYSIS</text>
+    <text x="76" y="578" font-size="29" font-weight="800" fill="#102f25">Salmon, quinoa &amp; avocado bowl</text>
+    <text x="1164" y="573" text-anchor="end" font-size="16" fill="#4b635a">DEMO DATA • NOT A LAB RESULT</text>
+  </g>
+  <g filter="url(#shadow)" font-family="Arial, Helvetica, sans-serif">
+    <rect x="76" y="603" width="1088" height="200" rx="25" fill="#ffffff"/>
+    <g transform="translate(104 633)">
+      <text y="21" font-size="15" font-weight="700" fill="#718278" letter-spacing="1.2">ENERGY</text><text y="76" font-size="48" font-weight="800" fill="#102f25">615</text><text x="0" y="113" font-size="16" fill="#718278">kcal</text><text y="148" font-size="16" font-weight="700" fill="#4c9a52">540–710 range</text>
+    </g>
+    <path d="M345 628v119" stroke="#e3ebe2" stroke-width="2"/>
+    <g transform="translate(390 633)">
+      <text y="21" font-size="15" font-weight="700" fill="#718278" letter-spacing="1.2">PROTEIN</text><text y="76" font-size="48" font-weight="800" fill="#102f25">39</text><text x="0" y="113" font-size="16" fill="#718278">grams</text><text y="148" font-size="16" font-weight="700" fill="#4c9a52">34–45 range</text>
+    </g>
+    <path d="M618 628v119" stroke="#e3ebe2" stroke-width="2"/>
+    <g transform="translate(666 633)">
+      <text y="21" font-size="15" font-weight="700" fill="#718278" letter-spacing="1.2">CARBOHYDRATES</text><text y="76" font-size="48" font-weight="800" fill="#102f25">44</text><text x="0" y="113" font-size="16" fill="#718278">grams</text><text y="148" font-size="16" font-weight="700" fill="#4c9a52">38–52 range</text>
+    </g>
+    <path d="M889 628v119" stroke="#e3ebe2" stroke-width="2"/>
+    <g transform="translate(937 633)">
+      <text y="21" font-size="15" font-weight="700" fill="#718278" letter-spacing="1.2">FIBER</text><text y="76" font-size="48" font-weight="800" fill="#102f25">9</text><text x="0" y="113" font-size="16" fill="#718278">grams</text><text y="148" font-size="16" font-weight="700" fill="#4c9a52">7–11 range</text>
+    </g>
+  </g>
+  <!-- How it works -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="76" y="842" font-size="17" font-weight="700" fill="#4c9a52" letter-spacing="2">HOW IT WORKS</text>
+    <text x="76" y="881" font-size="31" font-weight="800" fill="#102f25">Four steps from image to insight</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" filter="url(#shadow)">
+    <g><rect x="76" y="908" width="251" height="184" rx="22" fill="#ffffff"/><circle cx="111" cy="948" r="20" fill="#dff1d9"/><text x="111" y="954" text-anchor="middle" font-size="16" font-weight="800" fill="#24603d">01</text><text x="100" y="1000" font-size="20" font-weight="800" fill="#102f25">Capture</text><text x="100" y="1033" font-size="15" fill="#536a5f"><tspan x="100">Upload or take a meal</tspan><tspan x="100" dy="22">photo with a camera.</tspan></text></g>
+    <g><rect x="349" y="908" width="251" height="184" rx="22" fill="#ffffff"/><circle cx="384" cy="948" r="20" fill="#dff1d9"/><text x="384" y="954" text-anchor="middle" font-size="16" font-weight="800" fill="#24603d">02</text><text x="373" y="1000" font-size="20" font-weight="800" fill="#102f25">Identify</text><text x="373" y="1033" font-size="15" fill="#536a5f"><tspan x="373">Gemini vision suggests</tspan><tspan x="373" dy="22">foods and visible cues.</tspan></text></g>
+    <g><rect x="622" y="908" width="251" height="184" rx="22" fill="#ffffff"/><circle cx="657" cy="948" r="20" fill="#dff1d9"/><text x="657" y="954" text-anchor="middle" font-size="16" font-weight="800" fill="#24603d">03</text><text x="646" y="1000" font-size="20" font-weight="800" fill="#102f25">Estimate</text><text x="646" y="1033" font-size="15" fill="#536a5f"><tspan x="646">Structured nutrition</tspan><tspan x="646" dy="22">values include ranges.</tspan></text></g>
+    <g><rect x="895" y="908" width="269" height="184" rx="22" fill="#ffffff"/><circle cx="930" cy="948" r="20" fill="#dff1d9"/><text x="930" y="954" text-anchor="middle" font-size="16" font-weight="800" fill="#24603d">04</text><text x="919" y="1000" font-size="20" font-weight="800" fill="#102f25">Explore</text><text x="919" y="1033" font-size="15" fill="#536a5f"><tspan x="919">View charts, evidence</tspan><tspan x="919" dy="22">notes and food context.</tspan></text></g>
+    <path d="M329 999h16m-6-7 7 7-7 7M602 999h16m-6-7 7 7-7 7M875 999h16m-6-7 7 7-7 7" fill="none" stroke="#83b57b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Science and limitations -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="76" y="1155" font-size="17" font-weight="700" fill="#4c9a52" letter-spacing="2">THE SCIENCE BEHIND THE SCREEN</text>
+    <rect x="76" y="1182" width="654" height="310" rx="25" fill="#e7f1e6"/>
+    <text x="108" y="1230" font-size="25" font-weight="800" fill="#102f25">A computer vision estimate</text>
+    <text x="108" y="1270" font-size="17" fill="#3f5e4e"><tspan x="108">1. A multimodal AI model interprets the visible foods.</tspan><tspan x="108" dy="34">2. The app structures its response and checks the format.</tspan><tspan x="108" dy="34">3. Nutrition values are estimates for a suggested portion.</tspan><tspan x="108" dy="34">4. Ranges show uncertainty; users can correct food or weight.</tspan></text>
+    <rect x="108" y="1425" width="585" height="42" rx="12" fill="#ffffff"/>
+    <text x="127" y="1452" font-size="15" font-weight="700" fill="#315b40">OUTPUT: macro charts • food context • learning notes</text>
+    <rect x="754" y="1182" width="410" height="310" rx="25" fill="#fff0d2"/>
+    <text x="786" y="1230" font-size="25" font-weight="800" fill="#513b14">Why ranges matter</text>
+    <text x="786" y="1270" font-size="16" fill="#65552f"><tspan x="786">A photo cannot reliably show:</tspan><tspan x="786" dy="30">• hidden oil, sauces or ingredients</tspan><tspan x="786" dy="27">• exact depth, weight or recipe</tspan><tspan x="786" dy="27">• microbes, freshness or expiry</tspan></text>
+    <path d="M786 1389h346" stroke="#e3d6b8" stroke-width="2"/>
+    <text x="786" y="1420" font-size="15" font-weight="700" fill="#513b14"><tspan x="786">Better inputs help: weigh portions and</tspan><tspan x="786" dy="23">add recipe details or correct the estimate.</tspan></text>
+  </g>
+  <!-- Question/footer -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="76" y="1520" width="1088" height="135" rx="24" fill="#102f25"/>
+    <circle cx="130" cy="1587" r="29" fill="#d6f27b"/><path d="M130 1571v24m0 9v1" stroke="#102f25" stroke-width="5" stroke-linecap="round"/>
+    <text x="180" y="1569" font-size="14" font-weight="700" fill="#b9dfb0" letter-spacing="1.7">OUR QUESTION</text>
+    <text x="180" y="1605" font-size="23" font-weight="800" fill="#ffffff">How can AI make food information clearer while showing what it cannot know?</text>
+    <text x="180" y="1632" font-size="15" fill="#c3ddd0">Try the interactive sample at /demo  •  Source code: github.com/705sunil/nutrilens-ai</text>
+    <text x="76" y="1703" font-size="15" font-weight="700" fill="#315b40">NUTRIVISION AI</text>
+    <text x="1164" y="1703" text-anchor="end" font-size="14" fill="#5f7569">Educational tool only • Not medical advice</text>
+  </g>
+</svg>
