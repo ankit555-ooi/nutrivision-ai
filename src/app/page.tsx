@@ -1,5 +1,5 @@
-import { HomeProScanner } from "@/components/home-pro-scanner";
+import { TodayDailyHome } from "@/components/today-daily-home";
 
 export default function LandingPage() {
-  return <HomeProScanner />;
+  return <TodayDailyHome />;
 }

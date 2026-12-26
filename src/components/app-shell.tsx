@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
+  CalendarDays,
   Camera,
   ChevronDown,
   Cloud,
@@ -27,6 +28,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  TrendingUp,
   User,
   X,
 } from "lucide-react";
@@ -45,22 +47,24 @@ import { validateFoodImageFile } from "@/lib/image-utils";
 import { useVoiceDishInput } from "@/lib/use-voice-input";
 
 const SECONDARY_LINKS = [
+  { href: "/overview", label: "Meal Overview & Card", icon: LayoutDashboard },
+  { href: "/compare", label: "Compare Meals", icon: GitCompareArrows },
   { href: "/chat", label: "Nutrition Q&A", icon: MessageSquareText },
-  { href: "/qr", label: "App QR & Android APK", icon: QrCode },
-  { href: "/demo", label: "Indian Demo", icon: BookOpen },
-  { href: "/dashboard", label: "Daily Dashboard", icon: LayoutDashboard },
   { href: "/history", label: "Meal History", icon: History },
   { href: "/safety", label: "Freshness & Expiry", icon: ShieldCheck },
+  { href: "/demo", label: "Indian Demo", icon: BookOpen },
+  { href: "/feedback", label: "Feedback", icon: MessageSquareHeart },
+  { href: "/qr", label: "App QR & Android APK", icon: QrCode },
   { href: "/profile", label: "Profile & Goals", icon: User },
   { href: "/auth", label: "Cloud Sync", icon: Cloud },
 ];
 
 const MOBILE_DOCK = [
-  { href: "/", label: "Scan", icon: Camera },
-  { href: "/overview", label: "Results", icon: Home },
-  { href: "/overview?tab=anatomy", label: "3D Body", icon: Sparkles },
-  { href: "/safety", label: "Expiry", icon: ShieldCheck },
-  { href: "/qr", label: "Get App", icon: QrCode },
+  { id: "today" as const, href: "/", labelEn: "Today", labelHi: "आज", icon: Home },
+  { id: "progress" as const, href: "/dashboard", labelEn: "Progress", labelHi: "प्रगति", icon: TrendingUp },
+  { id: "scan" as const, href: "/scanner", labelEn: "Scan", labelHi: "स्कैन", icon: Camera },
+  { id: "plan" as const, href: "/dashboard#weekly-plan", labelEn: "Plan", labelHi: "प्लान", icon: CalendarDays },
+  { id: "body" as const, href: "/overview?tab=anatomy", labelEn: "Body", labelHi: "शरीर", icon: Sparkles },
 ];
 
 function ThemeSwitchPill() {
@@ -126,21 +130,16 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [proOpen, setProOpen] = useState(false);
+  const [dashboardHashFocus, setDashboardHashFocus] = useState<"progress" | "plan">("progress");
   const [searchError, setSearchError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const isHome = pathname === "/";
   const isOverview = pathname === "/overview";
   const supportsInlineHandlers = isHome || isOverview;
-  const isOverviewLanding = isOverview && homeTab === "overview";
-  const isZeroScrollScreen =
-    pathname === "/" ||
-    isOverviewLanding ||
-    pathname === "/feedback" ||
-    pathname === "/compare" ||
-    pathname === "/chat";
-  const isViewportLockedScreen =
-    pathname === "/" || isOverviewLanding || pathname === "/feedback";
+  // Allow comfortable natural scrolling across Today & Overview instead of clipping content in tight viewports
+  const isZeroScrollScreen = pathname === "/feedback";
+  const isViewportLockedScreen = false;
   const isGuestSession = !user && onboardingMode === "guest";
   const displayName = user?.email
     ? user.email.split("@")[0]
@@ -164,46 +163,39 @@ function ShellFrame({ children }: { children: ReactNode }) {
     }
   }, language === "hi" ? "hi-IN" : "en-IN");
 
-  type PrimaryNavKey = "scan" | "overview" | "anatomy" | "compare" | "feedback" | "other";
+  type PrimaryNavKey = "today" | "progress" | "scan" | "plan" | "body" | "other";
 
   const activeNavKey: PrimaryNavKey = isHome
-    ? "scan"
-    : isOverview
-      ? homeTab === "anatomy"
-        ? "anatomy"
-        : homeTab === "compare"
-          ? "compare"
-          : "overview"
-      : pathname.startsWith("/compare")
-        ? "compare"
-        : pathname.startsWith("/feedback")
-          ? "feedback"
+    ? "today"
+    : pathname.startsWith("/scanner")
+      ? "scan"
+      : pathname.startsWith("/dashboard")
+        ? dashboardHashFocus
+        : isOverview && homeTab === "anatomy"
+          ? "body"
           : "other";
 
   const handleCenterNav = (target: Exclude<PrimaryNavKey, "other">) => {
     setMenuOpen(false);
-    if (target === "scan") {
+    if (target === "today") {
       router.push("/");
       return;
     }
-    if (target === "feedback") {
-      router.push("/feedback");
+    if (target === "scan") {
+      router.push("/scanner");
       return;
     }
-    if (target === "compare") {
-      if (isOverview) {
-        setHomeTab("compare");
-      } else {
-        router.push("/compare");
-      }
+    if (target === "progress") {
+      setDashboardHashFocus("progress");
+      router.push("/dashboard");
       return;
     }
-    if (target === "overview") {
-      setHomeTab("overview");
-      if (!isOverview) router.push("/overview");
+    if (target === "plan") {
+      setDashboardHashFocus("plan");
+      router.push("/dashboard#weekly-plan");
       return;
     }
-    if (target === "anatomy") {
+    if (target === "body") {
       setHomeTab("anatomy");
       if (!isOverview) router.push("/overview?tab=anatomy");
     }
@@ -269,20 +261,12 @@ function ShellFrame({ children }: { children: ReactNode }) {
             </Link>
           </div>
 
-          {/* Center: Floating Segmented Pill Nav (Desktop) */}
+          {/* Center: Floating Segmented Pill Nav (Desktop — Unified Daily-First Pillars) */}
           <nav
             aria-label="Primary workspace navigation"
             className="hidden items-center gap-1 rounded-full border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] p-1 min-[960px]:inline-flex"
           >
-            {(
-              [
-                { id: "scan", label: copy.nav.scan },
-                { id: "overview", label: copy.nav.results },
-                { id: "anatomy", label: copy.nav.anatomy3d },
-                { id: "compare", label: copy.nav.compare },
-                { id: "feedback", label: copy.nav.feedback },
-              ] as const
-            ).map((pill) => {
+            {MOBILE_DOCK.map((pill) => {
               const active = activeNavKey === pill.id;
               return (
                 <button
@@ -295,7 +279,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
                       : "text-[var(--nv-ink-muted)] hover:text-[var(--nv-ink)]"
                   }`}
                 >
-                  {pill.label}
+                  {language === "hi" ? pill.labelHi : pill.labelEn}
                 </button>
               );
             })}
@@ -532,55 +516,52 @@ function ShellFrame({ children }: { children: ReactNode }) {
               </form>
 
               <nav className="space-y-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleCenterNav("scan");
-                    setDrawerOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
-                >
-                  <Camera className="h-4 w-4 text-[var(--nv-gold)]" />
-                  <span>Food Scanner (Home)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleCenterNav("overview");
-                    setDrawerOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
-                >
-                  <Home className="h-4 w-4 text-[var(--nv-gold)]" />
-                  <span>Meal Overview</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleCenterNav("anatomy");
-                    setDrawerOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
-                >
-                  <Sparkles className="h-4 w-4 text-[var(--nv-gold)]" />
-                  <span>Body Journey</span>
-                </button>
-                <Link
-                  href="/compare"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
-                >
-                  <GitCompareArrows className="h-4 w-4 text-[var(--nv-gold)]" />
-                  <span>Compare Meals</span>
-                </Link>
-                <Link
-                  href="/feedback"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
-                >
-                  <MessageSquareHeart className="h-4 w-4 text-[var(--nv-gold)]" />
-                  <span>Feedback</span>
-                </Link>
+                {MOBILE_DOCK.map((pill) => {
+                  const Icon = pill.icon;
+                  return (
+                    <button
+                      key={`drawer-${pill.id}`}
+                      type="button"
+                      onClick={() => {
+                        handleCenterNav(pill.id);
+                        setDrawerOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
+                    >
+                      <Icon className="h-4 w-4 text-[var(--nv-gold)]" />
+                      <span>{language === "hi" ? pill.labelHi : pill.labelEn}</span>
+                    </button>
+                  );
+                })}
+                <div className="my-2 border-t border-[var(--nv-border)] pt-2">
+                  <div className="mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-[var(--nv-ink-muted)]">
+                    Tools &amp; Reports
+                  </div>
+                  <Link
+                    href="/overview"
+                    onClick={() => setDrawerOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
+                  >
+                    <LayoutDashboard className="h-4 w-4 text-[var(--nv-gold)]" />
+                    <span>Meal Overview &amp; Share Card</span>
+                  </Link>
+                  <Link
+                    href="/compare"
+                    onClick={() => setDrawerOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
+                  >
+                    <GitCompareArrows className="h-4 w-4 text-[var(--nv-gold)]" />
+                    <span>Compare Meals</span>
+                  </Link>
+                  <Link
+                    href="/feedback"
+                    onClick={() => setDrawerOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--nv-ink)] hover:bg-[var(--nv-surface-nested)]"
+                  >
+                    <MessageSquareHeart className="h-4 w-4 text-[var(--nv-gold)]" />
+                    <span>Feedback</span>
+                  </Link>
+                </div>
 
                 <div className="my-2 border-t border-[var(--nv-border)] pt-2">
                   <button
@@ -678,41 +659,21 @@ function ShellFrame({ children }: { children: ReactNode }) {
       </main>
       {!isZeroScrollScreen && <Footer />}
 
-      {/* Floating Glass Mobile Bottom Dock */}
+      {/* Floating Glass Mobile Bottom Dock: Today | Progress | Scan | Plan | Body */}
       <nav
         aria-label="Mobile quick navigation"
         className="no-print fixed right-3 bottom-3 left-3 z-40 grid grid-cols-5 rounded-2xl border border-[var(--nv-border)] bg-[var(--nv-surface)]/92 p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.28)] backdrop-blur-xl min-[960px]:hidden dark:shadow-[0_18px_44px_rgba(0,0,0,0.72)]"
       >
         {MOBILE_DOCK.map((item) => {
           const Icon = item.icon;
-          const localizedLabel =
-            item.href === "/"
-              ? copy.nav.dockScan
-              : item.href === "/overview"
-                ? copy.nav.dockResults
-                : item.href === "/overview?tab=anatomy"
-                  ? copy.nav.dockBody
-                  : item.href === "/safety"
-                    ? copy.nav.dockExpiry
-                    : copy.nav.dockGetApp;
-          const active =
-            item.href === "/overview?tab=anatomy"
-              ? isOverview && homeTab === "anatomy"
-              : item.href === "/overview"
-                ? isOverview && homeTab !== "anatomy"
-                : isActiveRoute(pathname, item.href);
+          const localizedLabel = language === "hi" ? item.labelHi : item.labelEn;
+          const active = activeNavKey === item.id;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => {
-                if (item.href === "/overview?tab=anatomy") {
-                  setHomeTab("anatomy");
-                } else if (item.href === "/overview") {
-                  setHomeTab("overview");
-                }
-              }}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10.5px] font-semibold transition-all ${
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleCenterNav(item.id)}
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-all ${
                 active
                   ? "bg-[#059669]/12 text-[#059669] dark:bg-[#10B981]/16 dark:text-[#34D399]"
                   : "text-[var(--nv-ink-muted)] hover:text-[var(--nv-ink)]"
@@ -720,7 +681,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
             >
               <Icon className="h-4 w-4" />
               <span>{localizedLabel}</span>
-            </Link>
+            </button>
           );
         })}
       </nav>
