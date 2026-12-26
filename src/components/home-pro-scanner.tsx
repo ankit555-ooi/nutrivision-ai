@@ -34,10 +34,21 @@ import { saveFoodScan } from "@/lib/data-store";
 import {
   addStoredScan,
   getStoredProfile,
+  getStoredScans,
   getTodayScansSummary,
   saveDraftScan,
   type StoredFoodScan,
 } from "@/lib/local-store";
+import {
+  buildDailyCoachBrief,
+  type DailyCoachBrief,
+} from "@/lib/daily-coach";
+import {
+  buildFoodAnalysisFromRecipe,
+  getKitchenRecipes,
+  incrementKitchenRecipeUse,
+  type FamilyRecipe,
+} from "@/lib/kitchen-memory";
 import { useVoiceDishInput } from "@/lib/use-voice-input";
 import { useWorkspace } from "@/components/workspace-context";
 import { useLanguage } from "@/components/language-provider";
@@ -97,6 +108,8 @@ export function HomeProScanner() {
   const [localAnalyzing, setLocalAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [repeatNotice, setRepeatNotice] = useState<string | null>(null);
+  const [kitchenRecipes, setKitchenRecipes] = useState<FamilyRecipe[]>([]);
+  const [coachBrief, setCoachBrief] = useState<DailyCoachBrief | null>(null);
   const [todaySummary, setTodaySummary] = useState<{
     count: number;
     calories: number;
@@ -106,7 +119,22 @@ export function HomeProScanner() {
   useEffect(() => {
     try {
       const summary = getTodayScansSummary();
-      queueMicrotask(() => setTodaySummary(summary));
+      const allScans = getStoredScans();
+      const prof = getStoredProfile();
+      const brief = buildDailyCoachBrief({ profile: prof, scans: allScans });
+      const recipes = getKitchenRecipes();
+      const qParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("q")
+          : null;
+      queueMicrotask(() => {
+        setTodaySummary(summary);
+        setCoachBrief(brief);
+        setKitchenRecipes(recipes);
+        if (qParam && qParam.trim()) {
+          setDescription(qParam.trim());
+        }
+      });
     } catch {
       // Ignore storage read error
     }
@@ -203,11 +231,41 @@ export function HomeProScanner() {
       uploadFile: null,
     }).catch(() => {});
     setTodaySummary(getTodayScansSummary());
+    setCoachBrief(buildDailyCoachBrief({ profile: getStoredProfile(), scans: getStoredScans() }));
     setRepeatNotice(
       language === "hi"
         ? `आज के लॉग में जोड़ा गया: ${scan.primary_food}`
         : `Logged again for today: ${scan.primary_food}`
     );
+    setTimeout(() => setRepeatNotice(null), 3500);
+  };
+
+  const handleOneTapKitchenRecipe = (recipe: FamilyRecipe) => {
+    const analysis = buildFoodAnalysisFromRecipe(recipe);
+    const id = crypto.randomUUID();
+    addStoredScan({
+      id,
+      primary_food: recipe.name,
+      serving_description: analysis.estimatedServingSize.description,
+      serving_grams_estimate: recipe.totalGrams,
+      confidence_score: 96,
+      meal_type: mealType,
+      image_data_url: null,
+      created_at: new Date().toISOString(),
+      confirmed: true,
+      analysis,
+    });
+    void saveFoodScan({
+      id,
+      analysis,
+      mealType,
+      thumbnailDataUrl: null,
+      uploadFile: null,
+    }).catch(() => {});
+    setKitchenRecipes(incrementKitchenRecipeUse(recipe.id));
+    setTodaySummary(getTodayScansSummary());
+    setCoachBrief(buildDailyCoachBrief({ profile: getStoredProfile(), scans: getStoredScans() }));
+    setRepeatNotice(`Logged "${recipe.name}" (+${recipe.calories} kcal) from My Kitchen ✓`);
     setTimeout(() => setRepeatNotice(null), 3500);
   };
 
@@ -969,24 +1027,49 @@ export function HomeProScanner() {
               </div>
             )}
 
-            {/* Today Daily Log + One-Tap Repeat Meal */}
-            {(todaySummary.count > 0 || todaySummary.latestScans.length > 0) && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3 py-2 text-[11.5px]">
-                <span className="font-semibold text-[var(--nv-ink)] tabular-nums">
-                  {language === "hi" ? "आज का लॉग:" : "Today:"}{" "}
-                  <span className="text-[#059669] dark:text-[#34D399]">
-                    {todaySummary.count} {todaySummary.count === 1 ? "meal" : "meals"} •{" "}
-                    {todaySummary.calories} kcal
+            {/* Today Daily Log + Daily Coach + My Kitchen Quick-Log */}
+            {(todaySummary.count > 0 || todaySummary.latestScans.length > 0 || coachBrief || kitchenRecipes.length > 0) && (
+              <div className="space-y-1.5 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3 py-2 text-[11.5px]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[var(--nv-ink)] tabular-nums">
+                    {language === "hi" ? "आज का लॉग:" : "Today:"}{" "}
+                    <span className="text-[#059669] dark:text-[#34D399]">
+                      {todaySummary.count} {todaySummary.count === 1 ? "meal" : "meals"} •{" "}
+                      {todaySummary.calories} kcal
+                    </span>
+                    {coachBrief && (
+                      <span className="ml-1.5 text-[var(--nv-ink-muted)]">
+                        • {coachBrief.remainingProtein}g P left
+                      </span>
+                    )}
                   </span>
-                </span>
-                {todaySummary.latestScans[0] && (
-                  <button
-                    type="button"
-                    onClick={() => handleRepeatMeal(todaySummary.latestScans[0])}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#059669]/35 bg-[#059669]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#059669] transition-colors hover:bg-[#059669]/20 dark:border-[#34D399]/35 dark:text-[#34D399]"
-                  >
-                    + Repeat {todaySummary.latestScans[0].primary_food.split(",")[0].slice(0, 18)}
-                  </button>
+                  {todaySummary.latestScans[0] && (
+                    <button
+                      type="button"
+                      onClick={() => handleRepeatMeal(todaySummary.latestScans[0])}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#059669]/35 bg-[#059669]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#059669] transition-colors hover:bg-[#059669]/20 dark:border-[#34D399]/35 dark:text-[#34D399]"
+                    >
+                      + Repeat {todaySummary.latestScans[0].primary_food.split(",")[0].slice(0, 16)}
+                    </button>
+                  )}
+                </div>
+
+                {kitchenRecipes.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--nv-border)] pt-1.5">
+                    <span className="text-[10.5px] font-semibold text-[var(--nv-gold)]">
+                      My Kitchen:
+                    </span>
+                    {kitchenRecipes.slice(0, 2).map((kr) => (
+                      <button
+                        key={kr.id}
+                        type="button"
+                        onClick={() => handleOneTapKitchenRecipe(kr)}
+                        className="rounded-full border border-[#D97706]/35 bg-[#F59E0B]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#B45309] hover:bg-[#F59E0B]/20 dark:text-[#F3CA7A]"
+                      >
+                        + {kr.name.slice(0, 20)} ({kr.calories} kcal)
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
             )}

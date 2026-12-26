@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CheckSquare,
   Crown,
+  Repeat,
   ShoppingBasket,
   Sparkles,
   Square,
@@ -14,25 +15,44 @@ import {
   buildAdaptiveWeeklyPlan,
   type PlanStyleMode,
 } from "@/lib/weekly-planner";
+import type { FamilyRecipe } from "@/lib/kitchen-memory";
 import type { CloudAwareScan } from "@/lib/data-store";
 import type { FoodScanRecord, UserProfile } from "@/types/nutrition";
+
+const DAY_LUNCH_SWAPS = [
+  "2 dry wheat phulkas + 1 katori rajma + cucumber raita",
+  "1 katori moong dal + small bowl steamed rice + bhindi sabzi + dahi",
+  "2 besan/moong chillas + paneer bhurji + kachumber",
+];
 
 export function WeeklyPlanPanel({
   profile,
   scans,
+  kitchenRecipes = [],
+  onQuickLogSlot,
 }: {
   profile: UserProfile;
   scans: Array<CloudAwareScan | FoodScanRecord>;
+  kitchenRecipes?: FamilyRecipe[];
+  onQuickLogSlot?: (mealDescription: string) => void;
 }) {
   const [style, setStyle] = useState<PlanStyleMode>("vegetarian");
   const [activeTab, setActiveTab] = useState<"plan" | "shopping" | "swaps">("plan");
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  const [lunchSwaps, setLunchSwaps] = useState<Record<string, number>>({});
   const [optedBeta, setOptedBeta] = useState(false);
 
   const plan = useMemo(
-    () => buildAdaptiveWeeklyPlan({ profile, scans, style }),
-    [profile, scans, style]
+    () => buildAdaptiveWeeklyPlan({ profile, scans, style, kitchenRecipes }),
+    [profile, scans, style, kitchenRecipes]
   );
+
+  const cycleLunchSwap = (day: string) => {
+    setLunchSwaps((prev) => ({
+      ...prev,
+      [day]: ((prev[day] ?? -1) + 1) % DAY_LUNCH_SWAPS.length,
+    }));
+  };
 
   const toggleGrocery = (item: string) => {
     setCheckedItems((prev) => ({ ...prev, [item]: !prev[item] }));
@@ -168,33 +188,60 @@ export function WeeklyPlanPanel({
       {/* Tab Content */}
       {activeTab === "plan" && (
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {plan.days.map((d) => (
-            <div
-              key={d.day}
-              className="nv-card-nested space-y-1.5 p-3.5 text-xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-[var(--nv-ink)]">{d.day}</span>
-                <span className="rounded bg-[var(--nv-surface)] px-1.5 py-0.5 text-[10px] text-[#059669] dark:text-[#34D399]">
-                  {d.focusNote}
-                </span>
+          {plan.days.map((d) => {
+            const swapIdx = lunchSwaps[d.day];
+            const effectiveLunch =
+              swapIdx !== undefined ? DAY_LUNCH_SWAPS[swapIdx] : d.lunch;
+            return (
+              <div
+                key={d.day}
+                className="nv-card-nested flex flex-col justify-between gap-2 p-3.5 text-xs"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[var(--nv-ink)]">{d.day}</span>
+                    <span className="rounded bg-[var(--nv-surface)] px-1.5 py-0.5 text-[10px] text-[#059669] dark:text-[#34D399]">
+                      {d.focusNote}
+                    </span>
+                  </div>
+                  <div className="space-y-1 text-[11.5px] text-[var(--nv-ink-muted)]">
+                    <div>
+                      <strong className="text-[var(--nv-ink)]">B:</strong> {d.breakfast}
+                    </div>
+                    <div>
+                      <strong className="text-[var(--nv-ink)]">L:</strong> {effectiveLunch}
+                    </div>
+                    <div>
+                      <strong className="text-[var(--nv-ink)]">S:</strong> {d.snack}
+                    </div>
+                    <div>
+                      <strong className="text-[var(--nv-ink)]">D:</strong> {d.dinner}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-1.5 border-t border-[var(--nv-border)] pt-2 text-[10.5px]">
+                  <button
+                    type="button"
+                    onClick={() => cycleLunchSwap(d.day)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] px-2 py-1 font-semibold text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
+                  >
+                    <Repeat className="h-3 w-3 text-[var(--nv-gold)]" />
+                    Swap Lunch
+                  </button>
+                  {onQuickLogSlot && (
+                    <button
+                      type="button"
+                      onClick={() => onQuickLogSlot(effectiveLunch)}
+                      className="rounded-lg bg-[#059669]/12 px-2.5 py-1 font-bold text-[#059669] hover:bg-[#059669]/20 dark:text-[#34D399]"
+                    >
+                      Scan / Log Slot
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="space-y-1 text-[11.5px] text-[var(--nv-ink-muted)]">
-                <div>
-                  <strong className="text-[var(--nv-ink)]">B:</strong> {d.breakfast}
-                </div>
-                <div>
-                  <strong className="text-[var(--nv-ink)]">L:</strong> {d.lunch}
-                </div>
-                <div>
-                  <strong className="text-[var(--nv-ink)]">S:</strong> {d.snack}
-                </div>
-                <div>
-                  <strong className="text-[var(--nv-ink)]">D:</strong> {d.dinner}
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

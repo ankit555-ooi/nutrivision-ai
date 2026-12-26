@@ -1,5 +1,6 @@
 import type { FoodScanRecord, UserProfile } from "@/types/nutrition";
 import type { CloudAwareScan } from "@/lib/data-store";
+import type { FamilyRecipe } from "@/lib/kitchen-memory";
 
 export type PlanStyleMode = "standard" | "vegetarian" | "hostel" | "low_cost";
 
@@ -53,8 +54,9 @@ export function buildAdaptiveWeeklyPlan(opts: {
   profile: UserProfile;
   scans: Array<CloudAwareScan | FoodScanRecord>;
   style: PlanStyleMode;
+  kitchenRecipes?: FamilyRecipe[];
 }): AdaptiveWeeklyPlan {
-  const { profile, scans, style } = opts;
+  const { profile, scans, style, kitchenRecipes = [] } = opts;
 
   const isVeg =
     style === "vegetarian" ||
@@ -206,7 +208,22 @@ export function buildAdaptiveWeeklyPlan(opts: {
     },
   ];
 
-  const days = style === "hostel" ? hostelRotation : homeRotation;
+  const days = (style === "hostel" ? hostelRotation : homeRotation).map((d, idx) => {
+    const kRecipe = kitchenRecipes.length > 0 ? kitchenRecipes[idx % kitchenRecipes.length] : null;
+    if (!kRecipe) return d;
+    if (kRecipe.tag === "Post-Workout" || idx % 2 === 1) {
+      return {
+        ...d,
+        dinner: `${kRecipe.name} (${kRecipe.calories} kcal, ${kRecipe.proteinG}g P) [My Kitchen]`,
+        focusNote: "Includes your saved My Kitchen recipe",
+      };
+    }
+    return {
+      ...d,
+      lunch: `${kRecipe.name} (${kRecipe.calories} kcal, ${kRecipe.proteinG}g P) + kachumber [My Kitchen]`,
+      focusNote: "Includes your saved My Kitchen recipe",
+    };
+  });
 
   const shoppingList: ShoppingGroup[] = [
     {

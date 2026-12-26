@@ -37,10 +37,14 @@ import {
   type FitnessGoal,
   type UserProfile,
 } from "@/types/nutrition";
+import { useRouter } from "next/navigation";
 import { EmptyState } from "@/components/ui/primitives";
 import { CloudStatusBanner } from "@/components/cloud-status-banner";
 import { useAuth } from "@/components/auth-provider";
+import { DailyCoachCard } from "@/components/daily-coach-card";
+import { MyKitchenPanel } from "@/components/my-kitchen-panel";
 import { WeeklyPlanPanel } from "@/components/weekly-plan-panel";
+import { getKitchenRecipes, type FamilyRecipe } from "@/lib/kitchen-memory";
 
 const WeeklyTrendsChart = dynamic(
   () =>
@@ -54,10 +58,12 @@ const WeeklyTrendsChart = dynamic(
 );
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [scans, setScans] = useState<CloudAwareScan[]>([]);
+  const [kitchenRecipes, setKitchenRecipes] = useState<FamilyRecipe[]>([]);
   const [savedCount, setSavedCount] = useState(0);
   const [dataSource, setDataSource] = useState<"cloud" | "local">("local");
   const [todayKey, setTodayKey] = useState<string>("");
@@ -114,6 +120,7 @@ export default function DashboardPage() {
     setScans(
       getStoredScans().map((s) => ({ ...s, source: "local" as const }))
     );
+    setKitchenRecipes(getKitchenRecipes());
     setSavedCount(getStoredSavedFoods().length);
     setLoading(false);
 
@@ -484,7 +491,25 @@ export default function DashboardPage() {
       </div>
 
       {/* Adaptive Weekly Plan Promise (₹149/mo Pro Showcase powered by real logged meals) */}
-      <WeeklyPlanPanel profile={profile ?? DEFAULT_PROFILE} scans={scans} />
+      <WeeklyPlanPanel
+        profile={profile ?? DEFAULT_PROFILE}
+        scans={scans}
+        kitchenRecipes={kitchenRecipes}
+        onQuickLogSlot={(q) => router.push(`/scanner?q=${encodeURIComponent(q)}`)}
+      />
+
+      {/* Priority 1 & Priority 2: NutriVision Daily Coach + My Kitchen Recipe Memory */}
+      <DailyCoachCard
+        profile={profile ?? DEFAULT_PROFILE}
+        scans={scans}
+        onQuickLogQuery={(q) => router.push(`/scanner?q=${encodeURIComponent(q)}`)}
+      />
+
+      <MyKitchenPanel
+        recipes={kitchenRecipes}
+        onRecipesChange={setKitchenRecipes}
+        onMealLogged={() => void loadDashboard()}
+      />
 
       {/* Recent Scans */}
       <section>

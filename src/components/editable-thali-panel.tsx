@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Database, Mic, MicOff, Minus, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
+import { BookmarkPlus, Database, Mic, MicOff, Minus, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import {
   extractEditableItems,
   INDIAN_FOOD_DB,
@@ -11,6 +11,10 @@ import {
   type EditablePlateItem,
   type OilGheeLevel,
 } from "@/lib/indian-food-db";
+import {
+  createRecipeFromItems,
+  saveKitchenRecipe,
+} from "@/lib/kitchen-memory";
 import { parseHinglishCorrection } from "@/lib/hinglish-parser";
 import { useVoiceDishInput } from "@/lib/use-voice-input";
 import type { FoodAnalysisResult } from "@/types/nutrition";
@@ -27,6 +31,7 @@ export function EditableThaliPanel({
   const [selectedAddId, setSelectedAddId] = useState<string>(INDIAN_FOOD_DB[0].id);
   const [voiceCommand, setVoiceCommand] = useState("");
   const [voiceFeedback, setVoiceFeedback] = useState<string | null>(null);
+  const [savedToKitchenMsg, setSavedToKitchenMsg] = useState<string | null>(null);
 
   const items = useMemo(() => extractEditableItems(analysis), [analysis]);
   const oilLevel: OilGheeLevel = analysis.oilGheeLevel ?? "medium";
@@ -345,6 +350,36 @@ export function EditableThaliPanel({
               );
             })}
           </div>
+        </div>
+      )}
+
+      {/* Save Edited Thali to My Kitchen (Priority 2: Family Recipe Memory) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--nv-border)] pt-2.5 text-[11px]">
+        <span className="text-[var(--nv-ink-muted)]">
+          Eat this home meal often? Save once for 1-tap logging.
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            const recipe = createRecipeFromItems({
+              name: analysis.primaryFood.slice(0, 48),
+              tag: "Family Kitchen",
+              items,
+              oilLevel,
+            });
+            saveKitchenRecipe(recipe);
+            setSavedToKitchenMsg(`Saved "${recipe.name}" to My Kitchen ✓`);
+            setTimeout(() => setSavedToKitchenMsg(null), 3500);
+          }}
+          className="inline-flex items-center gap-1 rounded-lg border border-[#D97706]/40 bg-[#F59E0B]/12 px-2.5 py-1 font-bold text-[#B45309] hover:bg-[#F59E0B]/20 dark:text-[#F3CA7A]"
+        >
+          <BookmarkPlus className="h-3.5 w-3.5" />
+          Save to My Kitchen
+        </button>
+      </div>
+      {savedToKitchenMsg && (
+        <div className="text-[11px] font-semibold text-[#059669] dark:text-[#34D399]">
+          {savedToKitchenMsg}
         </div>
       )}
     </div>
