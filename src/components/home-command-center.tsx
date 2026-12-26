@@ -42,7 +42,7 @@ import {
   getTodayScansSummary,
   saveDraftScan,
 } from "@/lib/local-store";
-import { shareOrDownloadMealCard } from "@/lib/share-card";
+import { ShareCardModal } from "@/components/share-card-modal";
 import { EditableThaliPanel } from "@/components/editable-thali-panel";
 import { PacketLabelAndSafetyCard } from "@/components/packet-label-card";
 import {
@@ -305,6 +305,7 @@ export function HomeCommandCenter() {
   const [storyPlaying, setStoryPlaying] = useState(false);
   const [storyStep, setStoryStep] = useState<0 | 1 | 2 | 3>(0);
   const [hindiNarrationOn, setHindiNarrationOn] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [journeyCompareMealId, setJourneyCompareMealId] = useState<string>(
     DEMO_SAMPLE_MEALS[1]?.id ?? DEMO_SAMPLE_MEALS[0].id
   );
@@ -711,15 +712,8 @@ export function HomeCommandCenter() {
     showQuickToast(language === "hi" ? "स्कैन डिलीट किया गया" : "Scan deleted from history");
   };
 
-  const handleShareCard = async () => {
-    const result = await shareOrDownloadMealCard(activeAnalysis);
-    if (result === "shared") {
-      showQuickToast("Shared NutriVision meal card!");
-    } else if (result === "downloaded") {
-      showQuickToast("Downloaded Shareable Meal Card (PNG) ✓");
-    } else {
-      showQuickToast("Could not generate share image.");
-    }
+  const handleShareCard = () => {
+    setShareModalOpen(true);
   };
 
   const runLiveAnalyze = useCallback(
@@ -2662,6 +2656,14 @@ export function HomeCommandCenter() {
           </div>
         </div>
       )}
+
+      <ShareCardModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        analysis={activeAnalysis}
+        imageUrl={activeImageUrl}
+        onShareFeedback={(msg) => showQuickToast(msg)}
+      />
     </div>
   );
 }

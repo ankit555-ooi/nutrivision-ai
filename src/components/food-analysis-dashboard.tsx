@@ -15,6 +15,7 @@ import {
   MessageSquareText,
   Printer,
   Scale,
+  Share2,
   ThermometerSnowflake,
   Utensils,
 } from "lucide-react";
@@ -30,6 +31,7 @@ import { saveFavoriteFood } from "@/lib/data-store";
 import { EvidenceBadge, SectionHeader } from "@/components/ui/primitives";
 import { CalorieAndMacroShowcase } from "@/components/calorie-macro-showcase";
 import { VitaminsMineralsPanel } from "@/components/vitamins-minerals-panel";
+import { ShareCardModal } from "@/components/share-card-modal";
 
 const MacroDistributionCharts = dynamic(
   () =>
@@ -83,6 +85,7 @@ export function FoodAnalysisDashboard({
   const [saved, setSaved] = useState<boolean>(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [reportTab, setReportTab] = useState<ReportTab>("macros");
+  const [shareModalOpen, setShareModalOpen] = useState(false);
 
   useEffect(() => {
     const effectiveId = scanId ?? (isDemo ? "demo" : null);
@@ -292,6 +295,14 @@ export function FoodAnalysisDashboard({
                     <Bookmark className="h-4 w-4" />
                   )}
                   {saved ? "Saved" : "Save Food"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShareModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#059669]/35 bg-[#059669]/12 px-3.5 py-2 text-xs font-bold text-[#059669] transition-colors hover:bg-[#059669]/20 dark:text-[#34D399]"
+                >
+                  <Share2 className="h-4 w-4" />
+                  Share Story Card
                 </button>
                 <button
                   type="button"
@@ -912,6 +923,14 @@ export function FoodAnalysisDashboard({
           </section>
         </>
       )}
+
+      <ShareCardModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        analysis={analysis}
+        imageUrl={imageUrl}
+        onShareFeedback={(msg) => setSaveMessage(msg)}
+      />
     </div>
   );
 }
