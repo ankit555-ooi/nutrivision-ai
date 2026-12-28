@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <radialGradient id="bgGlow" cx="76%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#E5B869" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="1" />
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F3CA7A" />
+      <stop offset="100%" stop-color="#D49A3A" />
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="500" fill="#0B0B0D" />
+  <rect width="1024" height="500" fill="url(#bgGlow)" />
+
+  <!-- Subtle editorial hairline frame -->
+  <rect x="24" y="24" width="976" height="452" rx="28" fill="none" stroke="#26262B" stroke-width="2" />
+
+  <!-- Left Content Column -->
+  <g transform="translate(68, 86)">
+    <!-- Viewfinder Eye Mark -->
+    <rect x="0" y="0" width="64" height="64" rx="18" fill="#151518" stroke="#E5B869" stroke-opacity="0.45" stroke-width="2" />
+    <path d="M16 32 Q32 14 48 32 Q32 50 16 32 Z" fill="none" stroke="url(#goldGrad)" stroke-width="3" />
+    <circle cx="32" cy="32" r="8" fill="url(#emeraldGrad)" />
+    <circle cx="32" cy="32" r="3" fill="#0B0B0D" />
+
+    <text x="84" y="29" fill="#E5B869" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" letter-spacing="2.2">INDIAN NUTRITION &amp; GROCERY INTELLIGENCE</text>
+    <text x="84" y="56" fill="#F6F4EE" font-family="Georgia, serif" font-size="30" font-weight="400">NutriVision AI</text>
+
+    <text x="0" y="132" fill="#F6F4EE" font-family="Georgia, serif" font-size="52" font-weight="400">Scan Meals, Labels</text>
+    <text x="0" y="190" fill="url(#goldGrad)" font-family="Georgia, serif" font-size="52" font-weight="400">&amp; Your 3D Body Journey</text>
+
+    <text x="0" y="236" fill="#B6B3AC" font-family="system-ui, -apple-system, sans-serif" font-size="20">Editable Indian Thalis • Barcode Comparison • Adaptive ₹100/Day Planner</text>
+
+    <!-- Feature Pills -->
+    <g transform="translate(0, 276)">
+      <rect x="0" y="0" width="166" height="40" rx="20" fill="#10B981" fill-opacity="0.16" stroke="#34D399" stroke-opacity="0.45" />
+      <text x="83" y="25" text-anchor="middle" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Thali + OCR Scan</text>
+
+      <rect x="180" y="0" width="176" height="40" rx="20" fill="#241E14" stroke="#E5B869" stroke-opacity="0.5" />
+      <text x="268" y="25" text-anchor="middle" fill="#F3CA7A" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Grocery Barcodes</text>
+
+      <rect x="370" y="0" width="172" height="40" rx="20" fill="#151518" stroke="#35353D" />
+      <text x="456" y="25" text-anchor="middle" fill="#F6F4EE" font-family="system-ui, sans-serif" font-size="15" font-weight="700">3D Body Explorer</text>
+    </g>
+  </g>
+
+  <!-- Right Graphic Card -->
+  <g transform="translate(674, 68)">
+    <rect x="0" y="0" width="286" height="364" rx="24" fill="#151518" stroke="#2D3A34" stroke-width="2" />
+    <text x="24" y="42" fill="#E5B869" font-family="monospace" font-size="13" font-weight="700">INDIA-FIRST • FREE + ₹149 PRO</text>
+    <text x="24" y="76" fill="#F6F4EE" font-family="Georgia, serif" font-size="26">Paneer &amp; Dal Thali</text>
+    <text x="24" y="102" fill="#8E8C86" font-family="system-ui, sans-serif" font-size="14">485 g • BMI-Calibrated Goal</text>
+
+    <!-- Metric Ring Showcase -->
+    <circle cx="88" cy="196" r="54" fill="none" stroke="#232328" stroke-width="10" />
+    <circle cx="88" cy="196" r="54" fill="none" stroke="url(#goldGrad)" stroke-width="10" stroke-dasharray="235 340" stroke-linecap="round" transform="rotate(-90 88 196)" />
+    <text x="88" y="194" text-anchor="middle" fill="#F6F4EE" font-family="system-ui, sans-serif" font-size="24" font-weight="700">605</text>
+    <text x="88" y="214" text-anchor="middle" fill="#8E8C86" font-family="system-ui, sans-serif" font-size="12">kcal est.</text>
+
+    <g transform="translate(166, 154)">
+      <text x="0" y="16" fill="#8E8C86" font-family="system-ui, sans-serif" font-size="13">Protein</text>
+      <text x="0" y="38" fill="#34D399" font-family="monospace" font-size="20" font-weight="700">32 g</text>
+      <text x="0" y="72" fill="#8E8C86" font-family="system-ui, sans-serif" font-size="13">Fiber</text>
+      <text x="0" y="94" fill="#F3CA7A" font-family="monospace" font-size="20" font-weight="700">11 g</text>
+    </g>
+
+    <rect x="24" y="280" width="238" height="58" rx="14" fill="#0F281F" stroke="#10B981" stroke-opacity="0.4" />
+    <text x="40" y="305" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Hindi &amp; English • Offline Demo</text>
+    <text x="40" y="324" fill="#B6B3AC" font-family="system-ui, sans-serif" font-size="12">v7.0.0 • com.nutrivision.app</text>
+  </g>
+</svg>

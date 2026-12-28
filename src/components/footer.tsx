@@ -85,6 +85,16 @@ export function Footer() {
                   Privacy Policy
                 </Link>
               </li>
+              <li>
+                <Link href="/terms" className="hover:text-[var(--nv-ink)]">
+                  Terms &amp; Billing
+                </Link>
+              </li>
+              <li>
+                <Link href="/support" className="hover:text-[var(--nv-ink)]">
+                  Support &amp; Deletion
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

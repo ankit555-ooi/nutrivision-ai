@@ -48,7 +48,7 @@ export async function GET() {
     razorpayConfigured: rzp.configured,
     razorpayMode: rzp.mode,
     minSupportedAppVersion: 6,
-    recommendedAppVersion: 6,
+    recommendedAppVersion: 7,
     releaseChannel: process.env.VERCEL_ENV || "development",
     dailyBudget: getDailyBudgetSnapshot(),
   });

@@ -216,6 +216,24 @@ export function ProBillingHub({
     }
   };
 
+  const [cancellingPro, setCancellingPro] = useState(false);
+
+  const handleCancelPro = async () => {
+    setCancellingPro(true);
+    setCheckoutError(null);
+    try {
+      await fetch("/api/pro/cancel", { method: "POST" });
+      setProPreviewEnabled(false);
+      setPreviewOn(false);
+      setPaymentReceipt(null);
+      await refreshStatus();
+    } catch {
+      setCheckoutError("Could not cancel Pro session. Please retry.");
+    } finally {
+      setCancellingPro(false);
+    }
+  };
+
   const togglePreviewMode = () => {
     const next = !previewOn;
     setProPreviewEnabled(next);
@@ -284,13 +302,23 @@ export function ProBillingHub({
                 </div>
               </div>
             </div>
-            <Link
-              href="/dashboard#weekly-plan"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] px-4 py-2 text-xs font-bold text-[#04140E]"
-            >
-              Open Adaptive Planner
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/dashboard#weekly-plan"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#10B981] px-4 py-2 text-xs font-bold text-[#04140E]"
+              >
+                Open Adaptive Planner
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                disabled={cancellingPro}
+                onClick={handleCancelPro}
+                className="rounded-xl border border-white/25 bg-black/25 px-3 py-2 text-xs font-semibold text-white hover:bg-black/45 disabled:opacity-60"
+              >
+                {cancellingPro ? "Cancelling..." : "Cancel Pro / Switch to Free"}
+              </button>
+            </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-3 pt-1">

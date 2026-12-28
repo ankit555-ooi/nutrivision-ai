@@ -25,10 +25,10 @@ create table if not exists public.profiles (
   food_allergies text[] not null default '{}',
   dietary_restrictions text[] not null default '{}',
   additional_notes text default '',
-  daily_calorie_target integer default 2100,
-  daily_protein_target integer default 120,
-  daily_carbs_target integer default 240,
-  daily_fat_target integer default 70,
+  daily_calorie_target integer default 2000,
+  daily_protein_target integer default 65,
+  daily_carbs_target integer default 260,
+  daily_fat_target integer default 62,
   daily_fiber_target integer default 30,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -48,6 +48,10 @@ create policy "Users can update their own profile"
   on public.profiles for update
   using (auth.uid() = id)
   with check (auth.uid() = id);
+
+create policy "Users can delete their own profile"
+  on public.profiles for delete
+  using (auth.uid() = id);
 
 -- Automatically create profile row on user sign up
 create or replace function public.handle_new_user()
