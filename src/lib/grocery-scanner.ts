@@ -279,12 +279,15 @@ export function deleteGroceryProduct(id: string): GroceryProduct[] {
   return next;
 }
 
-export function lookupSavedGroceryByBarcodeOrQuery(query: string): {
+export function lookupSavedGroceryByBarcodeOrQuery(
+  query: string,
+  savedOverride?: GroceryProduct[]
+): {
   savedMatches: GroceryProduct[];
   templateMatches: GroceryProduct[];
 } {
   const q = query.trim().toLowerCase();
-  const saved = getSavedGroceryProducts();
+  const saved = savedOverride ?? getSavedGroceryProducts();
   if (!q) {
     return {
       savedMatches: saved,

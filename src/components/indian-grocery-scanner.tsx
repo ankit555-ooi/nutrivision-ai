@@ -141,8 +141,7 @@ export function IndianGroceryScanner() {
   }, [stopBarcodeCamera]);
 
   const lookupResults = useMemo(() => {
-    void savedProducts;
-    return lookupSavedGroceryByBarcodeOrQuery(searchQuery);
+    return lookupSavedGroceryByBarcodeOrQuery(searchQuery, savedProducts);
   }, [searchQuery, savedProducts]);
 
   const handleLoadProduct = (item: GroceryProduct, asVerifiedDraft = false) => {
