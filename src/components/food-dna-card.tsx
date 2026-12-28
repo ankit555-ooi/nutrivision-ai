@@ -21,6 +21,7 @@ import {
 } from "@/lib/food-dna";
 import { EditableThaliPanel } from "@/components/editable-thali-panel";
 import { ShareCardModal } from "@/components/share-card-modal";
+import { TrustProvenancePanel } from "@/components/trust-provenance-panel";
 
 export function FoodDnaCard({
   analysis,
@@ -329,6 +330,12 @@ export function FoodDnaCard({
         analysis={analysis}
         imageUrl={imageUrl}
         onShareFeedback={(msg) => showToast(msg)}
+      />
+
+      <TrustProvenancePanel
+        analysis={analysis}
+        isDemoSample={isIllustrativeExample}
+        compact
       />
     </section>
   );

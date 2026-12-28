@@ -24,28 +24,28 @@ export const DEMO_FOOD_ANALYSIS: FoodAnalysisResult = {
   identifiedFoods: [
     {
       name: "Charred Paneer Tikka Cubes with Coriander",
-      confidence: 92,
+      confidence: 84,
       confidenceLabel: "high",
       category: "High-Protein Dairy",
       visualCues: "Golden grill-charred cottage cheese cubes topped with fresh cilantro",
     },
     {
       name: "Yellow Toor Dal Tadka (Cumin & Curry Leaf)",
-      confidence: 90,
+      confidence: 82,
       confidenceLabel: "high",
       category: "Legume & Plant Protein",
       visualCues: "Katori of yellow split lentils tempered with cumin seeds, curry leaves, and whole chili",
     },
     {
       name: "2 Whole-Wheat Phulka Rotis (Light Ghee)",
-      confidence: 94,
+      confidence: 85,
       confidenceLabel: "high",
       category: "Whole Grain Flatbread",
       visualCues: "Two speckled whole-wheat flatbreads with toasted blisters and faint ghee sheen",
     },
     {
       name: "Cucumber-Mint Dahi Raita & Kachumber Salad",
-      confidence: 88,
+      confidence: 80,
       confidenceLabel: "high",
       category: "Probiotic Dairy & Raw Vegetables",
       visualCues: "Grated cucumber curd garnished with mint and roasted jeera beside diced onion-tomato-cucumber salad",
@@ -65,9 +65,9 @@ export const DEMO_FOOD_ANALYSIS: FoodAnalysisResult = {
   },
   macros: {
     calories: {
-      value: 605,
-      min: 525,
-      max: 705,
+      value: 583,
+      min: 510,
+      max: 675,
       unit: "kcal",
       basis: "estimated",
     },
@@ -255,7 +255,7 @@ export const DEMO_FOOD_ANALYSIS: FoodAnalysisResult = {
   },
   personalizedInsights: {
     summary:
-      "Strong match for a vegetarian muscle-gain Indian meal: delivers ~32 g complete protein and ~460 mg calcium in ~605 kcal without refined flour or heavy cream.",
+      "Strong match for a vegetarian muscle-gain Indian meal: delivers ~32 g complete protein and ~460 mg calcium in ~583 kcal (4/4/9 Atwater balance) without refined flour or heavy cream.",
     fitnessGoalAlignment:
       "Supplies ~24% of a 135 g daily protein target and ~62 g whole-grain/legume carbs to refuel strength sessions.",
     allergyAndRestrictionCheck:
@@ -383,9 +383,9 @@ export const DEMO_FOOD_ANALYSIS: FoodAnalysisResult = {
       "Homemade cow-milk paneer vs. commercial buffalo-milk paneer differs meaningfully in fat density.",
       "Educational estimate only — not a laboratory nutrient assay.",
     ],
-    overallConfidence: 86,
+    overallConfidence: 82,
     confidenceRationale:
-      "Individual items are distinctly separated on an open steel thali plate, leaving only cooking ghee and tadka oil as the main sources of calorie variance.",
+      "Calibrated ≤85% photo confidence: individual items are separated on an open thali, while cooking ghee and tadka oil create ~±12–15% calorie variance.",
   },
 };
 
@@ -413,28 +413,28 @@ export const DEMO_DOSA_ANALYSIS: FoodAnalysisResult = {
   identifiedFoods: [
     {
       name: "Crispy Fermented Masala Dosa with Potato Filling",
-      confidence: 95,
+      confidence: 85,
       confidenceLabel: "high",
       category: "Fermented Rice-Lentil Crepe",
       visualCues: "Golden lacy fermented crepe folded around spiced yellow potato-onion masala",
     },
     {
       name: "Drumstick & Carrot Toor Dal Sambar",
-      confidence: 91,
+      confidence: 83,
       confidenceLabel: "high",
       category: "Lentil & Vegetable Stew",
       visualCues: "Steaming amber lentil broth with drumstick pods, sliced carrots, and curry leaves",
     },
     {
       name: "Mustard-Tempered Coconut Chutney",
-      confidence: 92,
+      confidence: 84,
       confidenceLabel: "high",
       category: "Healthy Fat Condiment",
       visualCues: "Creamy white coconut chutney topped with mustard seeds, chana dal, and curry leaves",
     },
     {
       name: "Spiced Tomato-Onion Red Chutney",
-      confidence: 86,
+      confidence: 80,
       confidenceLabel: "high",
       category: "Vegetable Condiment",
       visualCues: "Rich rust-red roasted tomato chili chutney tempered lightly with oil",
@@ -454,9 +454,9 @@ export const DEMO_DOSA_ANALYSIS: FoodAnalysisResult = {
   },
   macros: {
     calories: {
-      value: 495,
-      min: 425,
-      max: 585,
+      value: 488,
+      min: 420,
+      max: 575,
       unit: "kcal",
       basis: "estimated",
     },
@@ -635,7 +635,7 @@ export const DEMO_DOSA_ANALYSIS: FoodAnalysisResult = {
   },
   personalizedInsights: {
     summary:
-      "Great carbohydrate-rich vegetarian fuel (~495 kcal, ~72 g carbs) for morning badminton or running; add extra sambar and a small protein side if targeting higher protein.",
+      "Great carbohydrate-rich vegetarian fuel (~488 kcal via 4/4/9 Atwater balance, ~72 g carbs) for morning badminton or running; add extra sambar and a small protein side if targeting higher protein.",
     fitnessGoalAlignment:
       "Fits a 2,050 kcal maintenance plan well (~24% of daily calories), though supplies only ~15% of a 90 g daily protein target.",
     allergyAndRestrictionCheck:
@@ -754,9 +754,9 @@ export const DEMO_DOSA_ANALYSIS: FoodAnalysisResult = {
       "Tawa oil/ghee amount creates roughly ±15–20% calorie variance.",
       "Educational estimate only — not a laboratory assay.",
     ],
-    overallConfidence: 88,
+    overallConfidence: 83,
     confidenceRationale:
-      "Dosa, sambar with drumsticks, coconut chutney, and red tomato chutney are visually unmistakable, with internal potato masala volume being the main unknown.",
+      "Calibrated ≤85% photo confidence: dosa, sambar, and chutneys are clearly visible, with internal potato masala volume and tawa oil being the main unknowns.",
   },
 };
 
@@ -784,28 +784,28 @@ export const DEMO_CHILLA_ANALYSIS: FoodAnalysisResult = {
   identifiedFoods: [
     {
       name: "2 Sprouted Green Moong Dal Chillas",
-      confidence: 93,
+      confidence: 85,
       confidenceLabel: "high",
       category: "High-Protein Lentil Crepe",
       visualCues: "Two crisp golden-olive savory lentil crepes folded with porous griddle texture",
     },
     {
       name: "Fresh Tomato, Red Onion & Coriander Stuffing",
-      confidence: 92,
+      confidence: 84,
       confidenceLabel: "high",
       category: "Low-Calorie Antioxidant Produce",
       visualCues: "Finely diced bright red tomatoes, purple onions, and fresh green cilantro inside fold",
     },
     {
       name: "Thick Spiced Dahi (Plain Curd with Roasted Jeera)",
-      confidence: 90,
+      confidence: 83,
       confidenceLabel: "high",
       category: "Cultured Probiotic Dairy",
       visualCues: "Ceramic katori of creamy white yogurt dusted with toasted cumin powder",
     },
     {
       name: "Fresh Pudina-Coriander Green Chutney",
-      confidence: 91,
+      confidence: 82,
       confidenceLabel: "high",
       category: "Herb & Micronutrient Condiment",
       visualCues: "Vibrant emerald-green blended mint and coriander condiment",
@@ -825,9 +825,9 @@ export const DEMO_CHILLA_ANALYSIS: FoodAnalysisResult = {
   },
   macros: {
     calories: {
-      value: 390,
-      min: 340,
-      max: 455,
+      value: 383,
+      min: 335,
+      max: 445,
       unit: "kcal",
       basis: "estimated",
     },
@@ -925,7 +925,7 @@ export const DEMO_CHILLA_ANALYSIS: FoodAnalysisResult = {
   ],
   potentialBenefits: [
     {
-      title: "High Protein-to-Calorie Satiety (~23 g Protein in ~390 kcal)",
+      title: "High Protein-to-Calorie Satiety (~23 g Protein in ~383 kcal)",
       description:
         "Combining legume protein from green moong with dairy protein in dahi and 10 g fiber creates strong morning fullness during calorie deficit.",
       evidenceLevel: "established",
@@ -1006,9 +1006,9 @@ export const DEMO_CHILLA_ANALYSIS: FoodAnalysisResult = {
   },
   personalizedInsights: {
     summary:
-      "Excellent fat-loss Indian breakfast for a 10K runner: ~23 g protein and 10 g fiber in just ~390 kcal with zero refined flour or added sugar.",
+      "Excellent fat-loss Indian breakfast for a 10K runner: ~23 g protein and 10 g fiber in ~383 kcal (4/4/9 Atwater balance) with zero refined flour or added sugar.",
     fitnessGoalAlignment:
-      "Uses only ~22% of an 1,800 kcal target while delivering ~19% of a 120 g protein goal.",
+      "Uses ~21% of an 1,850 kcal target while delivering ~31% of a calibrated 75 g Indian protein goal.",
     allergyAndRestrictionCheck:
       "Naturally peanut-free, gluten-free (if pure moong batter), and adheres cleanly to Low Added Sugar goals.",
     sportsNutritionNote:
@@ -1036,7 +1036,7 @@ export const DEMO_CHILLA_ANALYSIS: FoodAnalysisResult = {
       category: "benefits",
       headline: "High-Volume, Low-Calorie Fullness",
       explanation:
-        "Legume protein, 10 g fiber, and raw vegetable stuffing stretch satiety for ~390 kcal.",
+        "Legume protein, 10 g fiber, and raw vegetable stuffing stretch satiety for ~383 kcal.",
       evidenceLevel: "established",
     },
     {
@@ -1125,9 +1125,9 @@ export const DEMO_CHILLA_ANALYSIS: FoodAnalysisResult = {
       "Cannot verify visually whether besan or rice flour was blended with moong dal.",
       "Educational estimate only — not a lab nutrient measurement.",
     ],
-    overallConfidence: 87,
+    overallConfidence: 84,
     confidenceRationale:
-      "Both chillas, diced tomato-onion stuffing, jeera curd, and mint chutney are clearly visible with minimal hidden layers.",
+      "Calibrated ≤85% photo confidence: both chillas, stuffing, curd, and chutney are visible, leaving griddle oil/ghee brushing and curd fat% as minor unknowns.",
   },
 };
 

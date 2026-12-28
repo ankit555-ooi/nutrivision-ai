@@ -11,17 +11,14 @@ import {
   Crown,
   Loader2,
   ShieldCheck,
-  Sparkles,
   Wallet,
   Wrench,
 } from "lucide-react";
 import {
   fetchProServerStatus,
-  isProPreviewEnabled,
   PRO_FEATURE_COMPARISON_ROWS,
   PRO_PRICE_INR,
   REVENUE_SCENARIO_MILESTONES,
-  setProPreviewEnabled,
   type ProServerStatus,
 } from "@/lib/pro-subscription";
 import {
@@ -89,7 +86,6 @@ export function ProBillingHub({
 }) {
   const [status, setStatus] = useState<ProServerStatus | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
-  const [previewOn, setPreviewOn] = useState(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [setupNeeded, setSetupNeeded] = useState(false);
@@ -117,7 +113,6 @@ export function ProBillingHub({
     setLoadingStatus(true);
     const data = await fetchProServerStatus();
     setStatus(data);
-    setPreviewOn(isProPreviewEnabled());
     if (data?.isProVerified && data.paymentId && data.orderId) {
       setPaymentReceipt({
         paymentId: data.paymentId,
@@ -250,8 +245,6 @@ export function ProBillingHub({
     try {
       await fetch("/api/pro/cancel", { method: "POST" });
       recordFunnelEvent("pro_cancelled");
-      setProPreviewEnabled(false);
-      setPreviewOn(false);
       setPaymentReceipt(null);
       await refreshStatus();
     } catch {
@@ -261,18 +254,11 @@ export function ProBillingHub({
     }
   };
 
-  const togglePreviewMode = () => {
-    const next = !previewOn;
-    setProPreviewEnabled(next);
-    setPreviewOn(next);
-    if (next) onProActivated?.();
-  };
+  const isRazorpayActive = Boolean(status?.isProVerified);
+  const razorpayMode = status?.razorpay?.mode ?? "setup_required";
 
   const grossMonthlyInr = subscriberCount * PRO_PRICE_INR;
   const annualizedGrossInr = grossMonthlyInr * 12;
-
-  const isRazorpayActive = Boolean(status?.isProVerified);
-  const razorpayMode = status?.razorpay?.mode ?? "setup_required";
 
   return (
     <div className={compactModalMode ? "space-y-4" : "mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8"}>
@@ -360,29 +346,20 @@ export function ProBillingHub({
               ) : (
                 <Wallet className="h-4 w-4" />
               )}
-              Pay ₹{PRO_PRICE_INR}/month via Razorpay (UPI / Card)
+              {razorpayMode === "setup_required"
+                ? `Pro Checkout Not Yet Open (Razorpay Setup Required)`
+                : `Pay ₹${PRO_PRICE_INR}/month via Razorpay (UPI / Card)`}
             </button>
 
-            <button
-              type="button"
-              onClick={togglePreviewMode}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors ${
-                previewOn
-                  ? "border-[#10B981]/50 bg-[#0F281F] text-[#6EE7B7]"
-                  : "border-[#2D3A34] bg-[#141A18] text-[#F6F4EE] hover:border-[#E5B869]"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#E5B869]" />
-              {previewOn
-                ? "Pro Preview: ON (Demo Mode)"
-                : "Preview Pro System Locally (Demo)"}
-            </button>
+            <span className="rounded-xl border border-[#2D3A34] bg-[#141A18] px-3 py-2 text-[11px] font-medium text-[#B6B3AC]">
+              Verified server entitlement only (client storage cannot unlock Pro)
+            </span>
 
             <Link
               href="/dashboard#weekly-plan"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#E5B869] hover:underline"
             >
-              Try the Weekly Planner →
+              Preview Interactive Planner →
             </Link>
           </div>
         )}

@@ -5,7 +5,7 @@ import type { FitnessGoal } from "@/types/nutrition";
 
 export const PRO_PRICE_INR = 149;
 export const FREE_DAILY_SCAN_ALLOWANCE = 5;
-export const PRO_DAILY_SCAN_ALLOWANCE = 40;
+export const PRO_DAILY_SCAN_ALLOWANCE = 20;
 
 export interface FeatureComparisonRow {
   feature: string;
@@ -18,7 +18,7 @@ export const PRO_FEATURE_COMPARISON_ROWS: FeatureComparisonRow[] = [
   {
     feature: "Meal scanning",
     free: "Limited (5/day)",
-    pro: "Higher allowance (40/day)",
+    pro: "Higher allowance (20/day fair-use)",
     category: "core",
   },
   {
@@ -152,24 +152,18 @@ const FAMILY_PROFILES_KEY = "nutrivision_family_profiles_v1";
 const ACTIVE_FAMILY_KEY = "nutrivision_active_family_id_v1";
 
 export function isProPreviewEnabled(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(PRO_PREVIEW_KEY) === "1";
-  } catch {
-    return false;
-  }
+  // Paid Pro entitlements must NEVER be granted by mutable client localStorage.
+  return false;
 }
 
-export function setProPreviewEnabled(enabled: boolean): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (enabled) {
-      window.localStorage.setItem(PRO_PREVIEW_KEY, "1");
-    } else {
+export function setProPreviewEnabled(_enabled: boolean): void {
+  void _enabled;
+  if (typeof window !== "undefined") {
+    try {
       window.localStorage.removeItem(PRO_PREVIEW_KEY);
+    } catch {
+      // Ignore storage errors
     }
-  } catch {
-    // Ignore storage errors
   }
 }
 

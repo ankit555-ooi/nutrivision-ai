@@ -624,8 +624,8 @@ function summarizeProfileForPrompt(
     restrictions: profile.dietary_restrictions ?? [],
     notes: profile.additional_notes ? profile.additional_notes.slice(0, 200) : null,
     targets: {
-      kcal: profile.daily_calorie_target ?? 2100,
-      protein_g: profile.daily_protein_target ?? 120,
+      kcal: profile.daily_calorie_target ?? 2000,
+      protein_g: profile.daily_protein_target ?? 65,
     },
   });
 }

@@ -5,7 +5,7 @@ export async function GET() {
     {
       ok: true,
       service: "nutrivision-web",
-      version: "7.0.0",
+      version: "7.0.1",
       versionCode: 7,
       env: process.env.VERCEL_ENV || "development",
       timestamp: new Date().toISOString(),

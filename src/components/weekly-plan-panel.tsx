@@ -47,10 +47,8 @@ import {
   exportWeeklyPlanCsv,
   fetchProServerStatus,
   getSavedFamilyProfiles,
-  isProPreviewEnabled,
   openPrintableWeeklyReport,
   saveFamilyProfile,
-  setProPreviewEnabled,
   type FamilyMemberProfile,
 } from "@/lib/pro-subscription";
 
@@ -100,16 +98,12 @@ export function WeeklyPlanPanel({
     queueMicrotask(() => {
       if (!active) return;
       setFamilyProfiles(getSavedFamilyProfiles());
-      if (isProPreviewEnabled()) {
-        setProUnlocked(true);
-        setProSourceLabel("Pro Preview Active");
-      }
     });
     fetchProServerStatus().then((st) => {
       if (!active || !st) return;
       if (st.isProVerified) {
         setProUnlocked(true);
-        setProSourceLabel("Razorpay Pro Active");
+        setProSourceLabel("Razorpay Pro Active (Verified)");
       }
     });
     return () => {
@@ -378,24 +372,16 @@ export function WeeklyPlanPanel({
               {proSourceLabel || "Pro Active"}
             </span>
           ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setProPreviewEnabled(true);
-                setProUnlocked(true);
-                setProSourceLabel("Pro Preview Active");
-              }}
-              className="rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3 py-2 text-[11px] font-semibold text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
-            >
-              Preview Pro Features
-            </button>
+            <span className="rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3 py-1.5 text-[11px] font-semibold text-[var(--nv-ink-muted)]">
+              Planner Preview • Exports Require Verified Pro
+            </span>
           )}
           <Link
             href="/pro"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#B6842D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#9E7122] dark:bg-[#E5B869] dark:text-[#0B0B0D]"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {proUnlocked ? "Manage Pro / Razorpay" : "Upgrade ₹149/mo (Razorpay)"}
+            {proUnlocked ? "Manage Pro / Razorpay" : "View Pro Plan (₹149/mo)"}
           </Link>
         </div>
       </div>

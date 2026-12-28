@@ -69,7 +69,7 @@ export default function DashboardPage() {
   const [savedCount, setSavedCount] = useState(0);
   const [dataSource, setDataSource] = useState<"cloud" | "local">("local");
   const [todayKey, setTodayKey] = useState<string>("");
-  const [waterGlasses, setWaterGlasses] = useState<number>(3);
+  const [waterGlasses, setWaterGlasses] = useState<number>(0);
   const [dayBuckets, setDayBuckets] = useState<
     Array<{ key: string; dateLabel: string }>
   >([]);
@@ -389,7 +389,9 @@ export default function DashboardPage() {
                 Daily Hydration Target
               </div>
               <div className="text-xs text-[var(--nv-ink-muted)] tabular-nums">
-                {waterGlasses} / 8 glasses (~{waterGlasses * 250} ml water logged today)
+                {waterGlasses === 0
+                  ? "0 / 8 glasses (0 ml logged — tap + to record water)"
+                  : `${waterGlasses} / 8 glasses (~${waterGlasses * 250} ml water logged today)`}
               </div>
             </div>
           </div>

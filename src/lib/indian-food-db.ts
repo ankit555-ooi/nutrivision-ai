@@ -1,5 +1,6 @@
 import type { FoodAnalysisResult } from "@/types/nutrition";
 import { resolveHealthAssessment } from "@/lib/nutrition-helpers";
+import { computeConsistentAtwaterKcal } from "@/lib/nutrition-engine";
 
 /**
  * Curated Indian Food Composition Database
@@ -1109,7 +1110,6 @@ export function recalculateAnalysisFromItems(opts: {
   const { baseAnalysis, items, oilLevel } = opts;
 
   let totalGrams = 0;
-  let totalKcal = 0;
   let totalProtein = 0;
   let totalCarbs = 0;
   let totalFat = 0;
@@ -1145,7 +1145,6 @@ export function recalculateAnalysisFromItems(opts: {
 
     if (db) {
       matchedDbCount++;
-      totalKcal += db.per100g.kcal * f;
       totalProtein += db.per100g.protein * f;
       totalCarbs += db.per100g.carbs * f;
       totalFat += db.per100g.fat * f;
@@ -1181,7 +1180,6 @@ export function recalculateAnalysisFromItems(opts: {
         cKnown = true;
       }
     } else if (item.fallbackPer100g) {
-      totalKcal += item.fallbackPer100g.kcal * f;
       totalProtein += item.fallbackPer100g.protein * f;
       totalCarbs += item.fallbackPer100g.carbs * f;
       totalFat += item.fallbackPer100g.fat * f;
@@ -1193,20 +1191,22 @@ export function recalculateAnalysisFromItems(opts: {
   // Apply explicit hidden oil / ghee adjustment cleanly
   const oilOption = OIL_GHEE_OPTIONS.find((o) => o.id === oilLevel);
   const oilGrams = oilOption?.extraGrams ?? 0;
-  const oilKcal = oilOption?.extraKcal ?? 0;
 
   totalGrams += oilGrams;
-  totalKcal += oilKcal;
   totalFat += oilGrams;
 
   const r0 = (n: number) => Math.max(0, Math.round(n));
   const r1 = (n: number) => Math.max(0, Math.round(n * 10) / 10);
 
-  const calVal = r0(totalKcal);
   const pVal = r1(totalProtein);
   const cVal = r1(totalCarbs);
   const fVal = r1(totalFat);
   const fibVal = r1(totalFiber);
+  const calVal = computeConsistentAtwaterKcal({
+    proteinG: pVal,
+    carbsG: cVal,
+    fatG: fVal,
+  });
   const naVal = r0(totalSodium);
   const gramsRounded = Math.max(1, r0(totalGrams));
 

@@ -76,9 +76,13 @@ function createBlankDraft(): GroceryProduct {
     sugarPerServing: 3,
     sodiumMgPerServing: 140,
     ingredients: "",
+    allergenSummary: "",
     dateLabelKind: "best_before",
     dateLabelText: "",
-    sourceProvenance: "Manual FSSAI nutrition label entry (user-verified)",
+    recordCategory: "user_entered",
+    sourceProvenance: "Manual FSSAI nutrition label entry (unconfirmed until saved)",
+    lastVerifiedDate: null,
+    confidenceScore: null,
     verifiedByUser: false,
     createdAt: "",
   };
@@ -155,35 +159,43 @@ export function IndianGroceryScanner() {
     );
   };
 
+  const [unrecognizedBarcode, setUnrecognizedBarcode] = useState<string | null>(null);
+  const [showIllustrativeTemplates, setShowIllustrativeTemplates] = useState(false);
+
   const applyScannedBarcode = useCallback((code: string) => {
     setSearchQuery(code);
-    const { savedMatches, templateMatches } = lookupSavedGroceryByBarcodeOrQuery(code);
+    setUnrecognizedBarcode(null);
+    const { verifiedMatches, savedMatches } = lookupSavedGroceryByBarcodeOrQuery(
+      code,
+      savedProducts
+    );
+    if (verifiedMatches[0]) {
+      setDraft(verifiedMatches[0]);
+      setBarcodeStatus(
+        `Verified product match for barcode ${code}: ${verifiedMatches[0].name}.`
+      );
+      return;
+    }
     if (savedMatches[0]) {
       setDraft(savedMatches[0]);
       setBarcodeStatus(
-        `Matched your saved verified product for barcode ${code}: ${savedMatches[0].name}.`
+        `Matched your User-Entered product for barcode ${code}: ${savedMatches[0].name}.`
       );
       return;
     }
-    if (templateMatches[0]) {
-      setDraft(templateMatches[0]);
-      setBarcodeStatus(
-        `Loaded starter template for ${code}. Confirm nutrition values against the physical packet.`
-      );
-      return;
-    }
-    setDraft((prev) => ({
+    setUnrecognizedBarcode(code);
+    setDraft({
       ...createBlankDraft(),
-      name: prev.name || `Packaged Item (${code})`,
+      name: "",
       barcode: code,
-      sourceProvenance:
-        "New barcode scanned — upload the nutrition panel photo or enter label numbers to confirm",
+      recordCategory: "user_entered",
+      sourceProvenance: `Unrecognized barcode (${code}) — snap Nutrition Facts OCR or enter label values`,
       verifiedByUser: false,
-    }));
+    });
     setBarcodeStatus(
-      `Scanned barcode ${code}. No local record yet — snap the nutrition panel or enter printed values below to save it.`
+      `Unrecognized barcode ${code}: not in verified catalog yet. Snap the Nutrition Facts panel (OCR) or enter printed packet numbers below to save it as a User-Entered Product.`
     );
-  }, []);
+  }, [savedProducts]);
 
   const startBarcodeCamera = async () => {
     setBarcodeStatus(null);
@@ -356,18 +368,25 @@ export function IndianGroceryScanner() {
       setActionMessage("Please enter the product name before saving.");
       return;
     }
+    const todayDate = new Date().toISOString().slice(0, 10);
     const confirmed: GroceryProduct = {
       ...draft,
-      id: draft.id === "grocery-draft" ? `grocery-${Date.now()}` : draft.id,
+      id:
+        draft.id === "grocery-draft" || draft.recordCategory === "illustrative_template"
+          ? `grocery-${Date.now()}`
+          : draft.id,
       name: draft.name.trim(),
       brand: draft.brand?.trim() || undefined,
       barcode: draft.barcode?.trim() || undefined,
+      recordCategory: "user_entered",
       verifiedByUser: true,
       isHypotheticalExample: false,
+      lastVerifiedDate: todayDate,
+      confidenceScore: 95,
       createdAt: draft.createdAt || new Date().toISOString(),
       sourceProvenance: draft.barcode?.trim()
-        ? `User-confirmed from FSSAI label (Barcode: ${draft.barcode.trim()})`
-        : "User-confirmed from physical FSSAI nutrition label",
+        ? `User-entered from physical FSSAI label (Barcode: ${draft.barcode.trim()} • ${todayDate})`
+        : `User-entered from physical FSSAI nutrition label (${todayDate})`,
     };
     const next = saveGroceryProduct(confirmed);
     setSavedProducts(next);
@@ -554,7 +573,7 @@ export function IndianGroceryScanner() {
                     applyScannedBarcode(searchQuery.trim());
                   }
                 }}
-                placeholder="Enter barcode digits (e.g. 8900001001011) or product name"
+                placeholder="Enter EAN/UPC barcode or search saved product name"
                 className="h-10 w-full rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] pl-9 pr-20 text-xs text-[var(--nv-ink)] placeholder:text-[var(--nv-ink-muted)] focus:border-[var(--nv-gold)] focus:outline-none"
               />
               <button
@@ -624,26 +643,48 @@ export function IndianGroceryScanner() {
               )}
             </div>
 
-            {/* Starter Templates & Saved Matches */}
-            <div className="space-y-2">
+            {/* Strict 4-Category Separation: Verified | User-Entered | Unrecognized | Illustrative Templates */}
+            <div className="space-y-2.5">
+              {unrecognizedBarcode && (
+                <div className="rounded-xl border border-[#F59E0B]/40 bg-[#231B0E] p-3 text-xs text-[#FCD34D]">
+                  <div className="font-bold">
+                    Unrecognized Barcode ({unrecognizedBarcode})
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-[#E6E0D4]">
+                    We never substitute generic templates for scanned barcodes. Snap the Nutrition Facts photo above or enter printed packet values on the right to save this item cleanly.
+                  </p>
+                </div>
+              )}
+
               <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--nv-ink-muted)]">
-                Starter Pantry Templates &amp; Your Saved Items
+                Verified &amp; User-Entered Products ({lookupResults.verifiedMatches.length + lookupResults.savedMatches.length})
               </div>
-              <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
+              <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+                {lookupResults.verifiedMatches.length === 0 &&
+                  lookupResults.savedMatches.length === 0 && (
+                    <div className="rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3 py-2.5 text-[11.5px] text-[var(--nv-ink-muted)]">
+                      No user-entered or verified brand labels saved yet. Enter an FSSAI packet label or scan one via OCR to build your trusted list.
+                    </div>
+                  )}
+
                 {lookupResults.savedMatches.map((item) => (
                   <div
                     key={item.id}
                     className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#34D399]/35 bg-[#059669]/8 p-2.5 text-xs"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 font-bold text-[var(--nv-ink)]">
+                      <div className="flex flex-wrap items-center gap-1.5 font-bold text-[var(--nv-ink)]">
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-[#34D399]" />
                         <span className="truncate">{item.name}</span>
+                        <span className="rounded bg-[#059669]/15 px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-[#059669] dark:text-[#34D399]">
+                          User-Entered
+                        </span>
                       </div>
                       <div className="mt-0.5 text-[11px] text-[var(--nv-ink-muted)]">
                         {item.barcode ? `#${item.barcode} • ` : ""}
                         {item.caloriesPerServing} kcal / {item.servingGrams}g •{" "}
                         {item.proteinPerServing}g P • {item.sodiumMgPerServing}mg Na
+                        {item.lastVerifiedDate ? ` • Checked ${item.lastVerifiedDate}` : ""}
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
@@ -679,35 +720,51 @@ export function IndianGroceryScanner() {
                     </div>
                   </div>
                 ))}
+              </div>
 
-                {(lookupResults.templateMatches.length > 0
-                  ? lookupResults.templateMatches
-                  : INDIAN_PANTRY_REFERENCE_PRODUCTS
-                ).map((tpl) => (
-                  <div
-                    key={tpl.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] p-2.5 text-xs"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-semibold text-[var(--nv-ink)]">
-                        {tpl.name}
+              {/* Quarantined Illustrative Demo Templates */}
+              <div className="rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] p-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowIllustrativeTemplates((v) => !v)}
+                  className="flex w-full items-center justify-between text-left text-[11px] font-semibold text-[var(--nv-ink-muted)] hover:text-[var(--nv-ink)]"
+                >
+                  <span>
+                    Illustrative Demo Templates (Non-Barcode Examples Only)
+                  </span>
+                  <span className="text-[var(--nv-gold)]">
+                    {showIllustrativeTemplates ? "Hide" : "Show Templates"}
+                  </span>
+                </button>
+                {showIllustrativeTemplates && (
+                  <div className="mt-2 space-y-2">
+                    {INDIAN_PANTRY_REFERENCE_PRODUCTS.map((tpl) => (
+                      <div
+                        key={tpl.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] p-2 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="font-semibold text-[var(--nv-ink)]">
+                            {tpl.name}
+                          </div>
+                          <div className="mt-0.5 text-[10.5px] text-[#D97706] dark:text-[#FBBF24]">
+                            Illustrative template (unverified) • {tpl.caloriesPerServing} kcal / {tpl.servingGrams}g
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUnrecognizedBarcode(null);
+                            handleLoadProduct(tpl);
+                          }}
+                          className="rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-2.5 py-1 text-[11px] font-semibold text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
+                        >
+                          Load Sample
+                        </button>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-[var(--nv-ink-muted)]">
-                        Barcode {tpl.barcode} • {tpl.caloriesPerServing} kcal / {tpl.servingGrams}g •{" "}
-                        <span className="text-[#D97706] dark:text-[#FBBF24]">
-                          Template (confirm on pack)
-                        </span>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleLoadProduct(tpl)}
-                      className="rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
-                    >
-                      Use Template
-                    </button>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
             </div>
           </section>

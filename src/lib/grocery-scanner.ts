@@ -3,11 +3,17 @@
 import type { FoodAnalysisResult, NutrientEstimate } from "@/types/nutrition";
 import { resolveHealthAssessment } from "@/lib/nutrition-helpers";
 
+export type GroceryRecordCategory =
+  | "verified_product"
+  | "user_entered"
+  | "illustrative_template";
+
 export interface GroceryProduct {
   id: string;
   barcode?: string;
   name: string;
   brand?: string;
+  recordCategory?: GroceryRecordCategory;
   servingGrams: number;
   packGrams?: number | null;
   packPriceInr?: number | null;
@@ -19,13 +25,22 @@ export interface GroceryProduct {
   sugarPerServing: number;
   sodiumMgPerServing: number;
   ingredients?: string;
+  allergenSummary?: string | null;
   dateLabelKind?: "best_before" | "use_by" | "not_visible";
   dateLabelText?: string | null;
   sourceProvenance: string;
+  lastVerifiedDate?: string | null;
+  confidenceScore?: number | null;
   verifiedByUser: boolean;
   isHypotheticalExample?: boolean;
   createdAt: string;
 }
+
+/**
+ * Intentionally empty until brand labels undergo signed FSSAI catalog verification.
+ * Illustrative templates NEVER populate verified or barcode lookup results.
+ */
+export const VERIFIED_GROCERY_PRODUCTS: GroceryProduct[] = [];
 
 const STORAGE_KEY = "nutrivision_saved_grocery_v1";
 
@@ -84,39 +99,41 @@ export const HYPOTHETICAL_SNACK_B: GroceryProduct = {
 };
 
 /**
- * Seeded starter templates for common Indian shop categories.
- * Clearly flagged as unverified reference templates until the shopper confirms
- * values against the physical FSSAI nutrition panel & MRP.
+ * Illustrative demo templates for testing shop workflows.
+ * Barcodes are intentionally omitted so demo records NEVER masquerade as real EAN/UPC matches.
  */
 export const INDIAN_PANTRY_REFERENCE_PRODUCTS: GroceryProduct[] = [
   {
-    id: "ref-roasted-chana-pack",
-    barcode: "8900001001011",
-    name: "Roasted Chana Salted (Shop Pack Template)",
-    brand: "Generic Indian Pantry Reference",
+    id: "tpl-roasted-chana-pack",
+    name: "Roasted Chana Salted (Illustrative Template)",
+    brand: "Illustrative Sample Only",
+    recordCategory: "illustrative_template",
     servingGrams: 30,
     packGrams: 150,
     packPriceInr: 45,
-    caloriesPerServing: 118,
+    caloriesPerServing: 115,
     proteinPerServing: 6.2,
     carbsPerServing: 17.4,
-    fatPerServing: 2.1,
+    fatPerServing: 2.3,
     fiberPerServing: 4.8,
     sugarPerServing: 1.2,
     sodiumMgPerServing: 115,
     ingredients: "Bengal gram (chana), common edible salt, turmeric",
+    allergenSummary: "Packed in facility handling peanuts/tree nuts (check pack)",
     dateLabelKind: "best_before",
     dateLabelText: null,
     sourceProvenance:
-      "Curated Indian pantry starter template — confirm label & serving size on packet before saving",
+      "Illustrative category template (NOT a barcode match) — replace with physical packet values",
+    lastVerifiedDate: null,
+    confidenceScore: null,
     verifiedByUser: false,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "ref-masala-makhana",
-    barcode: "8900001001028",
-    name: "Roasted Foxnuts / Makhana (Pack Template)",
-    brand: "Generic Indian Pantry Reference",
+    id: "tpl-masala-makhana",
+    name: "Roasted Foxnuts / Makhana (Illustrative Template)",
+    brand: "Illustrative Sample Only",
+    recordCategory: "illustrative_template",
     servingGrams: 25,
     packGrams: 75,
     packPriceInr: 90,
@@ -128,22 +145,25 @@ export const INDIAN_PANTRY_REFERENCE_PRODUCTS: GroceryProduct[] = [
     sugarPerServing: 0.4,
     sodiumMgPerServing: 145,
     ingredients: "Popped lotus seeds (makhana), cold-pressed oil, spice blend, salt",
+    allergenSummary: "Check flavoring spice/milk solids declaration on pack",
     dateLabelKind: "best_before",
     dateLabelText: null,
     sourceProvenance:
-      "Curated Indian pantry starter template — confirm label & serving size on packet before saving",
+      "Illustrative category template (NOT a barcode match) — replace with physical packet values",
+    lastVerifiedDate: null,
+    confidenceScore: null,
     verifiedByUser: false,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "ref-toned-curd-cup",
-    barcode: "8900001001035",
-    name: "Plain Toned Dahi / Curd Cup (Pack Template)",
-    brand: "Generic Indian Dairy Reference",
+    id: "tpl-toned-curd-cup",
+    name: "Plain Toned Dahi / Curd Cup (Illustrative Template)",
+    brand: "Illustrative Sample Only",
+    recordCategory: "illustrative_template",
     servingGrams: 100,
     packGrams: 200,
     packPriceInr: 25,
-    caloriesPerServing: 62,
+    caloriesPerServing: 61,
     proteinPerServing: 3.4,
     carbsPerServing: 4.9,
     fatPerServing: 3.1,
@@ -151,10 +171,13 @@ export const INDIAN_PANTRY_REFERENCE_PRODUCTS: GroceryProduct[] = [
     sugarPerServing: 4.6,
     sodiumMgPerServing: 48,
     ingredients: "Pasteurized toned milk, active lactic cultures",
+    allergenSummary: "Contains Milk / Dairy (Lactose)",
     dateLabelKind: "use_by",
     dateLabelText: null,
     sourceProvenance:
-      "Curated dairy starter template — check cold-chain storage & Use By date on cup lid",
+      "Illustrative dairy template (NOT a barcode match) — verify Use By date on physical cup lid",
+    lastVerifiedDate: null,
+    confidenceScore: null,
     verifiedByUser: false,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
@@ -283,15 +306,19 @@ export function lookupSavedGroceryByBarcodeOrQuery(
   query: string,
   savedOverride?: GroceryProduct[]
 ): {
+  verifiedMatches: GroceryProduct[];
   savedMatches: GroceryProduct[];
   templateMatches: GroceryProduct[];
+  isUnrecognizedBarcode: boolean;
 } {
   const q = query.trim().toLowerCase();
   const saved = savedOverride ?? getSavedGroceryProducts();
   if (!q) {
     return {
+      verifiedMatches: VERIFIED_GROCERY_PRODUCTS,
       savedMatches: saved,
-      templateMatches: INDIAN_PANTRY_REFERENCE_PRODUCTS,
+      templateMatches: [],
+      isUnrecognizedBarcode: false,
     };
   }
 
@@ -301,9 +328,19 @@ export function lookupSavedGroceryByBarcodeOrQuery(
     item.name.toLowerCase().includes(q) ||
     (item.brand?.toLowerCase().includes(q) ?? false);
 
+  const verifiedMatches = VERIFIED_GROCERY_PRODUCTS.filter(matches);
+  const savedMatches = saved.filter(matches);
+  const looksLikeBarcode = /^\d{6,14}$/.test(q);
+  const isUnrecognizedBarcode =
+    looksLikeBarcode && verifiedMatches.length === 0 && savedMatches.length === 0;
+
   return {
-    savedMatches: saved.filter(matches),
-    templateMatches: INDIAN_PANTRY_REFERENCE_PRODUCTS.filter(matches),
+    verifiedMatches,
+    savedMatches,
+    templateMatches: looksLikeBarcode
+      ? []
+      : INDIAN_PANTRY_REFERENCE_PRODUCTS.filter(matches),
+    isUnrecognizedBarcode,
   };
 }
 

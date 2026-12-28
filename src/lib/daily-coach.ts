@@ -522,8 +522,8 @@ export function buildDailyCoachBrief(opts: {
   eatenProt = Math.round(eatenProt);
   eatenFib = Math.round(eatenFib);
 
-  const calTarget = profile.daily_calorie_target || 2100;
-  const protTarget = profile.daily_protein_target || 75;
+  const calTarget = profile.daily_calorie_target || 2000;
+  const protTarget = profile.daily_protein_target || 65;
   const fibTarget = profile.daily_fiber_target || 30;
 
   const remCal = Math.max(0, calTarget - eatenCal);
@@ -667,19 +667,33 @@ export function buildDailyCoachBrief(opts: {
     };
   });
 
-  const lowProteinFlag = remProt > Math.round(protTarget * 0.35);
+  const lowProteinFlag =
+    todaysScans.length >= 2 && remProt > Math.round(protTarget * 0.35);
+
   const coachHeadline =
-    lang === "hi"
-      ? lowProteinFlag
-        ? `आपके लॉग किए गए भोजन में प्रोटीन कम (${eatenProt} / ${protTarget} g) है — अगले भोजन में प्रोटीन स्रोत जोड़ें।`
-        : `आपका आज का पोषण संतुलन अच्छा है (${eatenCal} / ${calTarget} kcal)।`
-      : lang === "hinglish"
-        ? lowProteinFlag
-          ? `Aaj ke logged meals mein protein thoda kam hai (${eatenProt} / ${protTarget} g) — next meal mein protein add karein.`
-          : `Aaj ka calorie aur protein balance theek track par hai (${eatenCal} / ${calTarget} kcal).`
-        : lowProteinFlag
-          ? `Your logged meals are relatively low in protein (${eatenProt} / ${protTarget} g · ${proteinPct}%). Consider adding a protein source next.`
-          : `Today's intake is tracking cleanly (${eatenCal} / ${calTarget} kcal, ${eatenProt} / ${protTarget} g protein). Keep fiber and hydration steady.`;
+    todaysScans.length === 0
+      ? lang === "hi"
+        ? "आज का पहला भोजन लॉग करके शुरुआत करें — स्कैन करें या नीचे दिए विकल्पों में से चुनें।"
+        : lang === "hinglish"
+          ? "Aaj ka pehla meal log karke shuruat karein — upar Scan dabayein ya niche option dekhein."
+          : "Start by logging your first meal — tap Scan or pick one of the Indian meal ideas below."
+      : todaysScans.length === 1
+        ? lang === "hi"
+          ? `अब तक लॉग किए गए 1 भोजन (${eatenCal} kcal, ${eatenProt}g प्रोटीन) के आधार पर — बाकी भोजन जोड़ने तक आपका दैनिक अनुमान अधूरा है।`
+          : lang === "hinglish"
+            ? `Abhi tak ke 1 logged meal (${eatenCal} kcal, ${eatenProt}g protein) ke aadhar par — baaki meals add hone tak daily estimate adhura hai.`
+            : `Based on your logged meal so far (${eatenCal} kcal, ${eatenProt}g protein) — your daily estimate is incomplete until your remaining meals are logged.`
+        : lang === "hi"
+          ? lowProteinFlag
+            ? `आपका वर्तमान अनुमानित सेवन ${eatenCal} / ${calTarget} kcal और ${eatenProt} / ${protTarget} g प्रोटीन है — अगले भोजन में प्रोटीन स्रोत जोड़ें।`
+            : `आपका वर्तमान अनुमानित सेवन ${eatenCal} / ${calTarget} kcal और ${eatenProt} / ${protTarget} g प्रोटीन है — संतुलित प्रगति जारी है।`
+          : lang === "hinglish"
+            ? lowProteinFlag
+              ? `Aapka current estimated intake ${eatenCal} / ${calTarget} kcal aur ${eatenProt} / ${protTarget} g protein hai — next meal mein protein add karein.`
+              : `Aapka current estimated intake ${eatenCal} / ${calTarget} kcal aur ${eatenProt} / ${protTarget} g protein hai — track balance accha hai.`
+            : lowProteinFlag
+              ? `Your current estimated intake is ${eatenCal} / ${calTarget} kcal and ${eatenProt} / ${protTarget} g protein (${proteinPct}%). Consider adding a protein source in your next meal.`
+              : `Your current estimated intake is ${eatenCal} / ${calTarget} kcal and ${eatenProt} / ${protTarget} g protein. Tracking cleanly across today's meals.`;
 
   const topRec = recommendations[0];
   const coachSummary =

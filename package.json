@@ -1,12 +1,13 @@
 {
   "name": "nutrilens-ai",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node scripts/verify-nutrition-integrity.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",

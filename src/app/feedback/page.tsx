@@ -38,38 +38,9 @@ const RATING_LABELS: Record<number, string> = {
 
 const STORAGE_KEY = "nutrivision_feedback_v1";
 
-const INITIAL_FEEDBACK: FeedbackItem[] = [
-  {
-    id: "seed-1",
-    rating: 5,
-    category: "3D Anatomy",
-    name: "Dr. Rohan Deshmukh",
-    roleOrCity: "Pune • Sports Med",
-    message:
-      "Nutrient-to-muscle 3D cutaway makes iron, calcium, and B12 impact intuitive for patients.",
-    createdAt: "2026-12-17T10:15:00.000Z",
-  },
-  {
-    id: "seed-2",
-    rating: 5,
-    category: "Indian Meals",
-    name: "Ananya Verma",
-    roleOrCity: "Delhi • Nutritionist",
-    message:
-      "Finally a scanner that accurately reads homemade paneer thali, dal tadka, and masala dosa portions.",
-    createdAt: "2026-12-17T13:40:00.000Z",
-  },
-  {
-    id: "seed-3",
-    rating: 5,
-    category: "UI / Design",
-    name: "Kabir Malhotra",
-    roleOrCity: "Bengaluru • Product",
-    message:
-      "Obsidian dark interface and biometric vitamin rings feel crisp without clutter or scroll fatigue.",
-    createdAt: "2026-12-18T06:20:00.000Z",
-  },
-];
+// Only verified public reviews or actual user submissions should appear here.
+// Zero pre-seeded fake testimonials or unverified clinical endorsements.
+const INITIAL_FEEDBACK: FeedbackItem[] = [];
 
 export default function FeedbackPage() {
   const [mobileTab, setMobileTab] = useState<"write" | "reviews">("write");
@@ -89,7 +60,7 @@ export default function FeedbackPage() {
       if (!raw) return;
       const saved = JSON.parse(raw) as FeedbackItem[];
       if (Array.isArray(saved) && saved.length > 0) {
-        queueMicrotask(() => setItems([...saved, ...INITIAL_FEEDBACK]));
+        queueMicrotask(() => setItems(saved));
       }
     } catch {
       // ignore invalid storage
@@ -349,6 +320,11 @@ export default function FeedbackPage() {
           </div>
 
           <div className="mt-3.5 flex-1 space-y-2.5 overflow-y-auto pr-1">
+            {items.length === 0 && (
+              <div className="nv-card-nested p-5 text-center text-xs leading-relaxed text-[var(--nv-ink-muted)]">
+                No verified public reviews posted yet. Test NutriVision with your own Indian meal scans and submit genuine feedback on the left!
+              </div>
+            )}
             {items.map((item) => (
               <article
                 key={item.id}

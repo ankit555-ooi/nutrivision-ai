@@ -33,6 +33,7 @@ import { CalorieAndMacroShowcase } from "@/components/calorie-macro-showcase";
 import { VitaminsMineralsPanel } from "@/components/vitamins-minerals-panel";
 import { ShareCardModal } from "@/components/share-card-modal";
 import { FoodDnaCard } from "@/components/food-dna-card";
+import { TrustProvenancePanel } from "@/components/trust-provenance-panel";
 
 const MacroDistributionCharts = dynamic(
   () =>
@@ -863,12 +864,13 @@ export function FoodAnalysisDashboard({
       </section>
 
       {/* 10. SCIENTIFIC EXPLANATION & CONFIDENCE WARNINGS */}
-      <section id="demo-station-science" className="nv-card scroll-mt-28 p-6">
+      <section id="demo-station-science" className="nv-card scroll-mt-28 space-y-4 p-6">
         <SectionHeader
           step="07"
           title="How These Estimates Were Calculated"
           subtitle="Transparency into what came from visual cues vs. nutrition tables vs. goal heuristics."
         />
+        <TrustProvenancePanel analysis={analysis} />
         <p className="mt-2 text-sm leading-relaxed text-[var(--nv-ink-muted)]">
           {analysis.scientificExplanation.mechanismSummary}
         </p>

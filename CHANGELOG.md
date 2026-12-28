@@ -2,6 +2,14 @@
 
 All notable releases for the **NutriVision AI** Web App & Android (`com.nutrivision.app`).
 
+## [7.0.1] — 2026-12-28 (P0 Nutrition Trust & Integrity Audit Fixes)
+### Fixed
+- **Daily Coach Empty State & Hydration (`src/lib/daily-coach.ts`, `src/app/dashboard/page.tsx`)**: Replaced misleading `"logged meals are relatively low in protein"` prompt on `0` logged meals with clear state-aware guidance (`0` -> *"Start by logging your first meal"*, `1` -> *"Based on your logged meal so far... daily estimate incomplete"*, `2+` -> *"Your current estimated intake..."*). Reset unlogged water tracker default from `3/8` to `0/8`.
+- **Single Central Nutrition Calculation Engine & Trust Provenance (`src/lib/nutrition-engine.ts`, `src/components/trust-provenance-panel.tsx`, `src/lib/indian-food-db.ts`, `src/lib/demo-data.ts`)**: Unified Atwater 4/4/9 energy calculation (`583`, `488`, `383 kcal` across all 3 sample meals with `0` discrepancy), calibrated photo confidence to `<= 85%`, and added **NutriVision Trust Engine** provenance cards inside Food DNA & Analysis dashboards.
+- **Grocery Data-Integrity Quarantine (`src/lib/grocery-scanner.ts`, `src/components/indian-grocery-scanner.tsx`)**: Removed placeholder EAN barcodes from illustrative templates, separated `Verified`, `User-Entered`, `Illustrative Template`, and `Unrecognized Barcode` states cleanly.
+- **Pro Tamper Protection, Honest Testimonials & Privacy Sync (`src/lib/pro-subscription.ts`, `src/components/pro-billing-hub.tsx`, `src/components/weekly-plan-panel.tsx`, `src/app/feedback/page.tsx`, `src/app/privacy/page.tsx`)**: Removed client `localStorage` Pro entitlement bypass, calibrated Pro scan promise to `20/day` fair-use, cleared unverified demo reviewer names from `/feedback`, and updated `/privacy` to list every non-account profile field sent to Gemini (`kcal: 2000`, `protein_g: 65`).
+- **Automated Verification (`scripts/verify-nutrition-integrity.mjs`)**: Added `npm test` asserting exact 4/4/9 calorie consistency, confidence caps, empty-state guards, and grocery integrity.
+
 ## [7.0.0] — 2026-12-28 (Android `versionCode 7`)
 ### Added
 - **Indian Grocery & Packet Scanner (`/grocery`)**: Browser camera `BarcodeDetector` + manual EAN/UPC lookup, Gemini packet Nutrition Facts OCR (`scanMode: "packet_label"`), physical-label confirmation workflow, live `₹ / serving` calculator, side-by-side Equal Weight (`30g` / `100g`) & Per-Serving comparison (`Snack A vs Snack B` example included), private local shop pantry, and 1-tap Today meal logging.

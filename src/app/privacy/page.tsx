@@ -32,10 +32,16 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p>
             When you scan a meal photo, capture a nutrition facts label, or enter a dish description,
-            NutriVision sends only that meal photo/text (plus optional non-identifying dietary
-            preferences such as vegetarian/high-protein goals) over encrypted HTTPS to our backend (
+            NutriVision sends that meal photo/text over encrypted HTTPS to our backend (
             <code>https://nutrilens-ai-sepia.vercel.app</code>) for analysis via the Google Gemini
-            API. Your email address, password, or personal identity are never sent to the AI model.
+            API. If you have entered optional Profile goals or food preferences on your device, only
+            these non-account planning fields are sent alongside your scan to tailor portion and
+            allergy guidance: <code>age</code>, <code>weight_kg</code>, <code>activity_level</code>
+            , <code>sports_category</code>, <code>fitness_goal</code>,{" "}
+            <code>dietary_preferences</code>, <code>food_allergies</code>,{" "}
+            <code>dietary_restrictions</code>, calorie/protein targets, and up to 200 characters of
+            optional notes. Your <code>full_name</code>, email address, password, and account ID are{" "}
+            <strong>never</strong> sent to the AI model.
           </p>
         </section>
 
@@ -84,7 +90,9 @@ export default function PrivacyPolicyPage() {
             <Link href="/support" className="font-semibold text-[var(--nv-gold)] hover:underline">
               Support &amp; Account Deletion
             </Link>
-            . Signups are intended for ages 18+, or ages 13–17 with parent/guardian permission.
+            . Account signups are intended for adults aged 18+; users under 18 should use Guest
+            browser-only mode or have verifiable parental/guardian consent under applicable Indian
+            data-protection standards before creating a cloud account.
           </p>
         </section>
 

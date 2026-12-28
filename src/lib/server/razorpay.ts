@@ -4,7 +4,7 @@ export const PRO_PRICE_INR = 149;
 export const PRO_AMOUNT_PAISE = PRO_PRICE_INR * 100;
 export const PRO_COOKIE_NAME = "nv_pro_token";
 export const FREE_DAILY_SCAN_LIMIT = 5;
-export const PRO_DAILY_SCAN_LIMIT = 40;
+export const PRO_DAILY_SCAN_LIMIT = 20;
 
 export interface RazorpayConfigStatus {
   configured: boolean;
