@@ -36,6 +36,7 @@ import {
 import type { PartialFoodPreview } from "@/lib/server/gemini";
 import { FoodAnalysisDashboard } from "@/components/food-analysis-dashboard";
 import { useVoiceDishInput } from "@/lib/use-voice-input";
+import { recordFunnelEvent } from "@/lib/funnel-telemetry";
 
 type AnalysisStage =
   | "idle"
@@ -259,6 +260,7 @@ export default function ScannerPage() {
     }, CLIENT_TIMEOUT_MS);
 
     const clientStart = performance.now();
+    recordFunnelEvent("scan_started");
 
     try {
       const currentProfile = profile ?? (await loadUserProfile()).profile;
@@ -409,14 +411,18 @@ export default function ScannerPage() {
             setScanId(saveRes.id);
             setStage("done");
             setShowCorrectionPanel(false);
+            const totalMs = Math.round(performance.now() - clientStart);
+            recordFunnelEvent("scan_completed", { durationMs: totalMs });
+            recordFunnelEvent("meal_logged");
             setTimingSummary({
-              totalMs: Math.round(performance.now() - clientStart),
+              totalMs,
               timeToFirstResponseMs: evt.timings?.timeToFirstResponseMs ?? null,
               modelUsed: evt.modelUsed,
               originalBytes: prepared?.originalBytes,
               processedBytes: prepared?.processedBytes,
             });
           } else if (evt.type === "error") {
+            recordFunnelEvent("scan_failed");
             setError(evt.error || "Food analysis failed. Please retry.");
             setStage("idle");
             return;
@@ -448,12 +454,14 @@ export default function ScannerPage() {
       ) {
         setError("Analysis cancelled.");
       } else {
+        recordFunnelEvent("scan_failed");
         setError(
           err instanceof Error
             ? err.message
             : "Network error while analyzing your food image. Please try again."
         );
       }
+      if (timedOut) recordFunnelEvent("scan_failed");
       setStage("idle");
     } finally {
       window.clearTimeout(timeoutId);

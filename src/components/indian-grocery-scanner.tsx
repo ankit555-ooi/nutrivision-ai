@@ -44,6 +44,7 @@ import {
   prepareFoodImageForUpload,
   validateFoodImageFile,
 } from "@/lib/image-utils";
+import { recordFunnelEvent } from "@/lib/funnel-telemetry";
 import { MEAL_TYPES, type FoodAnalysisResult, type MealType } from "@/types/nutrition";
 
 type ComparisonBasis = "30g" | "100g" | "serving";
@@ -393,6 +394,7 @@ export function IndianGroceryScanner() {
         thumbnailDataUrl: null,
         modelUsed: "grocery-label-confirmed",
       });
+      recordFunnelEvent("meal_logged");
       setActionMessage(
         `Logged ${servingsToLog} serving (${Math.round(
           draft.servingGrams * servingsToLog

@@ -1,4 +1,7 @@
 android/
 .gradle/
 capacitor-shell/
-
+dist/
+*.zip
+mobile-vulnerability-scanner/
+-w

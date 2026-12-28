@@ -24,6 +24,12 @@ import {
   setProPreviewEnabled,
   type ProServerStatus,
 } from "@/lib/pro-subscription";
+import {
+  EXAMPLE_LAUNCH_FUNNEL,
+  getLocalFunnelMetrics,
+  recordFunnelEvent,
+  type LocalFunnelMetrics,
+} from "@/lib/funnel-telemetry";
 
 interface RazorpaySuccessResponse {
   razorpay_payment_id: string;
@@ -95,6 +101,17 @@ export function ProBillingHub({
 
   // Interactive subscriber milestone calculator (defaults to 100 subscribers = ₹14,900/mo gross)
   const [subscriberCount, setSubscriberCount] = useState<number>(100);
+  const [localFunnel, setLocalFunnel] = useState<LocalFunnelMetrics | null>(null);
+  const [serverFunnel, setServerFunnel] = useState<{
+    completionRatePct: number | null;
+    failureRatePct: number | null;
+    avgTimeToFirstResultMs: number | null;
+    scansCompleted: number;
+    mealsLogged: number;
+    proActivations: number;
+    proCancellations: number;
+    aiCostEstimateInrToday: number;
+  } | null>(null);
 
   const refreshStatus = useCallback(async () => {
     setLoadingStatus(true);
@@ -114,13 +131,21 @@ export function ProBillingHub({
   useEffect(() => {
     queueMicrotask(() => {
       void refreshStatus();
+      setLocalFunnel(getLocalFunnelMetrics());
     });
+    fetch("/api/telemetry/funnel", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) setServerFunnel(d);
+      })
+      .catch(() => {});
   }, [refreshStatus]);
 
   const handlePayWithRazorpay = async () => {
     setCheckoutBusy(true);
     setCheckoutError(null);
     setSetupNeeded(false);
+    recordFunnelEvent("pro_checkout_started");
 
     try {
       const orderRes = await fetch("/api/razorpay/create-order", {
@@ -196,6 +221,7 @@ export function ProBillingHub({
                 orderId: verifyJson.orderId || resp.razorpay_order_id,
                 validUntil: verifyJson.validUntil,
               });
+              recordFunnelEvent("pro_activated");
               await refreshStatus();
               onProActivated?.();
             }
@@ -223,6 +249,7 @@ export function ProBillingHub({
     setCheckoutError(null);
     try {
       await fetch("/api/pro/cancel", { method: "POST" });
+      recordFunnelEvent("pro_cancelled");
       setProPreviewEnabled(false);
       setPreviewOn(false);
       setPaymentReceipt(null);
@@ -542,6 +569,81 @@ export function ProBillingHub({
           </span>
         </div>
       </section>
+
+      {!compactModalMode && (
+        <section className="nv-card space-y-4 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
+                Launch Funnel &amp; Product Telemetry
+              </div>
+              <h2 className="nv-serif text-2xl font-normal text-[var(--nv-ink)]">
+                Example Launch Funnel (Targets, Not Predictions) &amp; Live Metrics
+              </h2>
+            </div>
+            <span className="font-mono text-[11px] text-[var(--nv-ink-muted)]">
+              Retention Active Days (This Device): {localFunnel?.activeDays.length ?? 0}
+            </span>
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-5">
+            {EXAMPLE_LAUNCH_FUNNEL.map((step, i) => (
+              <div
+                key={step.stage}
+                className="nv-card-nested flex flex-col justify-between p-3 text-xs"
+              >
+                <span className="font-mono text-[10px] text-[var(--nv-ink-muted)]">
+                  Step {i + 1} Target
+                </span>
+                <div className="mt-1 font-mono text-xl font-bold text-[var(--nv-gold)]">
+                  {step.target.toLocaleString("en-IN")}
+                </div>
+                <div className="mt-0.5 text-[11px] font-semibold text-[var(--nv-ink)]">
+                  {step.stage}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-4">
+            <div className="nv-card-nested p-3 text-xs">
+              <div className="text-[var(--nv-ink-muted)]">Completion / Fail Rate</div>
+              <div className="mt-1 font-mono text-sm font-bold text-[var(--nv-ink)]">
+                {serverFunnel?.completionRatePct != null
+                  ? `${serverFunnel.completionRatePct}% ok / ${serverFunnel.failureRatePct ?? 0}% fail`
+                  : `${localFunnel?.scansCompleted ?? 0} scans ok`}
+              </div>
+            </div>
+            <div className="nv-card-nested p-3 text-xs">
+              <div className="text-[var(--nv-ink-muted)]">Avg Time to First Result</div>
+              <div className="mt-1 font-mono text-sm font-bold text-[var(--nv-ink)]">
+                {serverFunnel?.avgTimeToFirstResultMs != null
+                  ? `${(serverFunnel.avgTimeToFirstResultMs / 1000).toFixed(1)}s`
+                  : localFunnel && localFunnel.timedScansCount > 0
+                    ? `${(
+                        localFunnel.totalTimeToFirstResultMs /
+                        localFunnel.timedScansCount /
+                        1000
+                      ).toFixed(1)}s`
+                    : "—"}
+              </div>
+            </div>
+            <div className="nv-card-nested p-3 text-xs">
+              <div className="text-[var(--nv-ink-muted)]">Pro Activations / Cancels</div>
+              <div className="mt-1 font-mono text-sm font-bold text-[var(--nv-ink)]">
+                {serverFunnel?.proActivations ?? localFunnel?.proActivations ?? 0} /{" "}
+                {serverFunnel?.proCancellations ?? localFunnel?.proCancellations ?? 0}
+              </div>
+            </div>
+            <div className="nv-card-nested p-3 text-xs">
+              <div className="text-[var(--nv-ink-muted)]">Instance AI Spend Today</div>
+              <div className="mt-1 font-mono text-sm font-bold text-[#059669] dark:text-[#34D399]">
+                ₹{(serverFunnel?.aiCostEstimateInrToday ?? 0).toFixed(2)} est.
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
