@@ -45,17 +45,17 @@ export function MacroDistributionCharts({
     {
       nutrient: "Protein (g)",
       meal: analysis.macros.proteinGrams.value,
-      dailyTarget: profile?.daily_protein_target ?? 120,
+      dailyTarget: profile?.daily_protein_target ?? 65,
     },
     {
       nutrient: "Carbs (g)",
       meal: analysis.macros.carbohydratesGrams.value,
-      dailyTarget: profile?.daily_carbs_target ?? 240,
+      dailyTarget: profile?.daily_carbs_target ?? 260,
     },
     {
       nutrient: "Fat (g)",
       meal: analysis.macros.fatGrams.value,
-      dailyTarget: profile?.daily_fat_target ?? 70,
+      dailyTarget: profile?.daily_fat_target ?? 62,
     },
     {
       nutrient: "Fiber (g)",

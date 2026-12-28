@@ -773,10 +773,10 @@ export const DEMO_WEIGHT_LOSS_PROFILE: UserProfile = {
   food_allergies: ["Peanuts"],
   dietary_restrictions: ["Low Added Sugar"],
   additional_notes: "Focused on high-satiety Indian breakfasts to support lean fat loss.",
-  daily_calorie_target: 1800,
-  daily_protein_target: 120,
-  daily_carbs_target: 195,
-  daily_fat_target: 55,
+  daily_calorie_target: 1850,
+  daily_protein_target: 75,
+  daily_carbs_target: 215,
+  daily_fat_target: 58,
   daily_fiber_target: 32,
 };
 

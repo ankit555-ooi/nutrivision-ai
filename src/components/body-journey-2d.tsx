@@ -5,7 +5,9 @@ import type { OrganId } from "@/types/nutrition";
 export interface BodyJourney2DProps {
   selectedOrgan: OrganId;
   organTones: Record<OrganId, "risk" | "benefit" | "neutral">;
-  journeyFocus?: "full" | "digestive" | "muscles" | null;
+  journeyFocus?: "full" | "digestive" | "muscles" | "exploded" | null;
+  explodeLayers?: boolean;
+  onToggleExplode?: (exploded: boolean) => void;
   caption?: string | null;
   onSelectOrgan: (organ: OrganId, muscleLabel?: string | null) => void;
 }
@@ -39,6 +41,8 @@ export function BodyJourney2D({
   selectedOrgan,
   organTones,
   journeyFocus = "full",
+  explodeLayers = false,
+  onToggleExplode,
   caption,
   onSelectOrgan,
 }: BodyJourney2DProps) {
@@ -50,9 +54,11 @@ export function BodyJourney2D({
   const kidneyC = getToneColors(organTones.kidneys, selectedOrgan === "kidneys");
   const boneC = getToneColors(organTones.bones, selectedOrgan === "bones");
   const muscleC = getToneColors(organTones.muscles, selectedOrgan === "muscles");
+  const isExploded = Boolean(explodeLayers || journeyFocus === "exploded");
 
-  const zoomClass =
-    journeyFocus === "digestive"
+  const zoomClass = isExploded
+    ? "scale-[0.98]"
+    : journeyFocus === "digestive"
       ? "scale-[1.45] -translate-y-4"
       : journeyFocus === "muscles"
         ? "scale-[1.16] translate-y-2"
@@ -60,22 +66,37 @@ export function BodyJourney2D({
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-[#1E2A26] bg-[radial-gradient(ellipse_at_50%_40%,#132620_0%,#090e10_65%,#050709_100%)] p-3 sm:p-4">
-      <div className="flex items-center justify-between gap-2 pb-2 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 text-[11px]">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34D399]/35 bg-[#0F281F] px-2.5 py-0.5 font-semibold text-[#6EE7B7]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
           Lightweight 2D Body Journey (0 MB Download)
         </span>
-        <span className="font-mono text-[10px] text-[#8B9A94]">
-          Tap any organ or muscle
-        </span>
+        <div className="flex items-center gap-2">
+          {onToggleExplode && (
+            <button
+              type="button"
+              onClick={() => onToggleExplode(!explodeLayers)}
+              className={`rounded-full border px-2.5 py-0.5 font-semibold transition-colors ${
+                isExploded
+                  ? "border-[#E5B869] bg-[#2B2212] text-[#F3CA7A]"
+                  : "border-[#2B3A35] bg-[#101815] text-[#C8D1CC] hover:text-white"
+              }`}
+            >
+              {isExploded ? "Layers Exploded" : "Explode Layers"}
+            </button>
+          )}
+          <span className="hidden font-mono text-[10px] text-[#8B9A94] sm:inline">
+            Tap any organ or muscle
+          </span>
+        </div>
       </div>
 
       <div className="relative flex h-[430px] items-center justify-center overflow-hidden sm:h-[470px]">
         <svg
-          viewBox="0 0 260 420"
+          viewBox="0 0 320 420"
           role="img"
           aria-label="Interactive 2D human digestive and nutrition journey map"
-          className={`h-full w-full max-w-[300px] transition-transform duration-700 ease-out ${zoomClass}`}
+          className={`h-full w-full max-w-[360px] transition-transform duration-700 ease-out ${zoomClass}`}
         >
           <defs>
             <radialGradient id="stageGlow" cx="50%" cy="46%" r="50%">
@@ -91,7 +112,8 @@ export function BodyJourney2D({
             </filter>
           </defs>
 
-          <rect x="0" y="0" width="260" height="420" fill="url(#stageGlow)" />
+          <rect x="0" y="0" width="320" height="420" fill="url(#stageGlow)" />
+          <g transform="translate(30, 0)">
 
           {/* Body Outer Contour Silhouette */}
           <path
@@ -135,10 +157,14 @@ export function BodyJourney2D({
             ))}
           </g>
 
-          {/* Left/Right Shoulder, Arm & Thigh Muscle Groups (Clickable) */}
+          {/* Left/Right Shoulder, Arm & Thigh Muscle Groups (Clickable, separates left when Exploded) */}
           <g
             onClick={() => onSelectOrgan("muscles", "Quadriceps & Arms")}
             className="cursor-pointer"
+            style={{
+              transform: isExploded ? "translateX(-46px)" : "translateX(0px)",
+              transition: "transform 500ms ease-out",
+            }}
             filter={selectedOrgan === "muscles" ? "url(#softGlow)" : undefined}
           >
             {/* Shoulders & Biceps */}
@@ -173,6 +199,13 @@ export function BodyJourney2D({
             />
           </g>
 
+          {/* Internal Organ & Digestive Layer (separates right when Exploded) */}
+          <g
+            style={{
+              transform: isExploded ? "translateX(46px)" : "translateX(0px)",
+              transition: "transform 500ms ease-out",
+            }}
+          >
           {/* Esophagus & Digestive Absorption Flow Pathway */}
           <path
             d="M130 62 L130 144 C130 156 144 156 144 170 C144 185 112 182 114 202 C116 218 145 215 142 232"
@@ -360,6 +393,8 @@ export function BodyJourney2D({
             >
               Gut
             </text>
+          </g>
+          </g>
           </g>
         </svg>
 

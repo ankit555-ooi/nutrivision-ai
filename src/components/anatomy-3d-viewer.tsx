@@ -6,7 +6,17 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Activity, Box, Compass, Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import {
+  Activity,
+  Box,
+  Compass,
+  Layers,
+  Loader2,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+} from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import type { OrganId } from "@/types/nutrition";
 import {
@@ -76,7 +86,9 @@ export interface Anatomy3DViewerProps {
   onChangeView: (view: "front" | "back") => void;
   onChangeLayerMode?: (mode: AnatomyLayerMode) => void;
   studioStage?: boolean;
-  journeyFocus?: "full" | "digestive" | "muscles" | null;
+  journeyFocus?: "full" | "digestive" | "muscles" | "exploded" | null;
+  explodeLayers?: boolean;
+  onToggleExplode?: (exploded: boolean) => void;
 }
 
 const LAYER_MODES: Array<{ id: AnatomyLayerMode; label: string }> = [
@@ -100,6 +112,8 @@ export function Anatomy3DViewer({
   onChangeLayerMode,
   studioStage = false,
   journeyFocus = null,
+  explodeLayers,
+  onToggleExplode,
 }: Anatomy3DViewerProps) {
   const { copy } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -117,6 +131,16 @@ export function Anatomy3DViewer({
   const cameraTargetLookYRef = useRef<number>(-0.02);
   const animateCameraRef = useRef<boolean>(false);
   const requestRenderRef = useRef<() => void>(() => {});
+
+  const [localExplode, setLocalExplode] = useState(false);
+  const isExploded = explodeLayers ?? localExplode;
+  const targetExplodeRef = useRef(0);
+  const currentExplodeRef = useRef(0);
+  const handleExplodeToggle = () => {
+    const next = !isExploded;
+    setLocalExplode(next);
+    onToggleExplode?.(next);
+  };
 
   const [autoSpin, setAutoSpin] = useState(false);
   const autoSpinRef = useRef(false);
@@ -160,14 +184,53 @@ export function Anatomy3DViewer({
     requestRenderRef.current();
   }, [layerMode, selectedOrgan, focusedMuscleLabel, muscleTone, organTones, onSelectOrgan]);
 
-  // Smoothly auto-orbit toward best angle when user picks posterior vs anterior organ
+  // Sync Exploded Layers animation target & wider studio camera framing
   useEffect(() => {
-    if (selectedOrgan === "kidneys") {
+    targetExplodeRef.current = isExploded ? 1 : 0;
+    if (isExploded) {
+      cameraTargetAzimuthRef.current = 0.08;
+      cameraTargetDistRef.current = studioStage ? 4.35 : 4.05;
+      cameraTargetLookYRef.current = 0.0;
+      animateCameraRef.current = true;
+    } else if (!journeyFocus || journeyFocus === "full") {
+      cameraTargetDistRef.current = studioStage ? 3.72 : 3.45;
+      cameraTargetLookYRef.current = -0.02;
+      animateCameraRef.current = true;
+    }
+    requestRenderRef.current();
+  }, [isExploded, studioStage, journeyFocus]);
+
+  // Smoothly auto-orbit & zoom cinematically when user selects a specific organ
+  useEffect(() => {
+    if (isExploded) return;
+    if (selectedOrgan === "brain") {
+      cameraTargetAzimuthRef.current = 0.22;
+      cameraTargetDistRef.current = 1.65;
+      cameraTargetLookYRef.current = 0.72;
+      animateCameraRef.current = true;
+    } else if (selectedOrgan === "heart") {
+      cameraTargetAzimuthRef.current = 0.16;
+      cameraTargetDistRef.current = 2.05;
+      cameraTargetLookYRef.current = 0.26;
+      animateCameraRef.current = true;
+    } else if (
+      selectedOrgan === "stomach" ||
+      selectedOrgan === "liver" ||
+      selectedOrgan === "intestines"
+    ) {
+      cameraTargetAzimuthRef.current = 0.14;
+      cameraTargetDistRef.current = 2.05;
+      cameraTargetLookYRef.current = 0.04;
+      animateCameraRef.current = true;
+    } else if (selectedOrgan === "kidneys") {
       cameraTargetAzimuthRef.current = Math.PI - 0.12;
+      cameraTargetDistRef.current = 2.15;
+      cameraTargetLookYRef.current = 0.08;
       animateCameraRef.current = true;
       queueMicrotask(() => setCameraPreset("back"));
     }
-  }, [selectedOrgan]);
+    requestRenderRef.current();
+  }, [selectedOrgan, isExploded]);
 
   useEffect(() => {
     autoSpinRef.current = autoSpin;
@@ -211,9 +274,13 @@ export function Anatomy3DViewer({
   // Smoothly pan/zoom 3D camera during Guided Meal Journey stages
   useEffect(() => {
     if (!journeyFocus) return;
-    if (journeyFocus === "digestive") {
+    if (journeyFocus === "exploded") {
+      cameraTargetAzimuthRef.current = 0.08;
+      cameraTargetDistRef.current = studioStage ? 4.35 : 4.05;
+      cameraTargetLookYRef.current = 0.0;
+    } else if (journeyFocus === "digestive") {
       cameraTargetAzimuthRef.current = 0.14;
-      cameraTargetDistRef.current = 2.25;
+      cameraTargetDistRef.current = 2.05;
       cameraTargetLookYRef.current = 0.04;
     } else if (journeyFocus === "muscles") {
       cameraTargetAzimuthRef.current = 0.28;
@@ -231,6 +298,14 @@ export function Anatomy3DViewer({
   const jumpPreset = (preset: AnatomyViewPreset) => {
     setCameraPreset(preset);
     setAutoSpin(false);
+    cameraTargetDistRef.current = isExploded
+      ? studioStage
+        ? 4.35
+        : 4.05
+      : studioStage
+        ? 3.72
+        : 3.45;
+    cameraTargetLookYRef.current = -0.02;
     if (preset === "front") {
       cameraTargetAzimuthRef.current = 0.02;
       onChangeView("front");
@@ -662,6 +737,7 @@ export function Anatomy3DViewer({
     const GOOD_BONE_SAGE = new THREE.Color(0x6ee7b7);
     const MODERATION_AMBER = new THREE.Color(0xf59e0b);
     const SCRATCH_COLOR = new THREE.Color();
+    const basePositionsMap = new WeakMap<THREE.Object3D, THREE.Vector3>();
 
     const applyVisualState = (t: number) => {
       const {
@@ -672,7 +748,10 @@ export function Anatomy3DViewer({
         organTones: oTones,
       } = propsRef.current;
 
-      const lm = lmRaw === "organs" ? "vascular" : lmRaw;
+      const curExplode = currentExplodeRef.current;
+      const exploding = curExplode > 0.02;
+      const rootScale = Math.max(0.001, anatomyMetricRoot.scale.x);
+      const lm = exploding ? "combined" : lmRaw === "organs" ? "vascular" : lmRaw;
       const iso = isolateModeRef.current;
       const hasAnyImpact =
         mTone !== "neutral" || Object.values(oTones).some((tone) => tone !== "neutral");
@@ -720,8 +799,34 @@ export function Anatomy3DViewer({
         const isHovered =
           hoveredLabelRef.current !== null && hoveredLabelRef.current === entry.label;
 
+        // 0. Smooth Exploded Anatomy layer displacement (Muscles Left | Skeleton Center | Organs/Vessels Right)
+        if (!basePositionsMap.has(mesh)) {
+          basePositionsMap.set(mesh, mesh.position.clone());
+        }
+        const basePos = basePositionsMap.get(mesh)!;
+        if (exploding) {
+          let xWorldShift = 0;
+          let zWorldShift = 0;
+          if (category === "muscles") {
+            xWorldShift = -0.34 * curExplode;
+            zWorldShift = 0.04 * curExplode;
+          } else if (category === "organs" || category === "vessels") {
+            xWorldShift = 0.34 * curExplode;
+            zWorldShift = 0.14 * curExplode;
+          }
+          mesh.position.set(
+            basePos.x + xWorldShift / rootScale,
+            basePos.y,
+            basePos.z + zWorldShift / rootScale
+          );
+        } else if (!mesh.position.equals(basePos)) {
+          mesh.position.copy(basePos);
+        }
+
         // 1. Visibility per layer & Isolation engine
-        if (category === "skin_shell") {
+        if (exploding) {
+          mesh.visible = category === "skin_shell" ? true : !(category === "organs" && entry.isLungOrDiaphragm && isIsolated);
+        } else if (category === "skin_shell") {
           // Subtle ghost hologram outline stays on so highlighted organs anchor clearly to human body
           mesh.visible = true;
         } else if (isIsolated && lm === "combined") {
@@ -1006,7 +1111,7 @@ export function Anatomy3DViewer({
       const activeOrgTone = oTones[selOrg];
       tracerMat.color.setHex(
         activeOrgTone === "risk"
-          ? 0xf87171
+          ? 0xfbbf24
           : activeOrgTone === "benefit"
             ? 0x34d399
             : 0xffd98a
@@ -1058,6 +1163,17 @@ export function Anatomy3DViewer({
         controls.autoRotate = false;
       }
 
+      const explodeDelta = Math.abs(targetExplodeRef.current - currentExplodeRef.current);
+      if (explodeDelta > 0.004) {
+        currentExplodeRef.current = THREE.MathUtils.lerp(
+          currentExplodeRef.current,
+          targetExplodeRef.current,
+          0.16
+        );
+      } else {
+        currentExplodeRef.current = targetExplodeRef.current;
+      }
+
       if (animateCameraRef.current) {
         controls.target.y = THREE.MathUtils.lerp(
           controls.target.y,
@@ -1099,7 +1215,8 @@ export function Anatomy3DViewer({
         autoSpinRef.current ||
         animateCameraRef.current ||
         controlsMoved ||
-        flowActiveRef.current
+        flowActiveRef.current ||
+        Math.abs(targetExplodeRef.current - currentExplodeRef.current) > 0.004
       ) {
         requestRender();
       }
@@ -1327,6 +1444,20 @@ export function Anatomy3DViewer({
             >
               <Compass className="h-3 w-3" />
               <span>Tour</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExplodeToggle}
+              aria-label={isExploded ? "Combine anatomy layers" : "Separate exploded anatomy layers"}
+              className={`ml-0.5 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium transition-colors ${
+                isExploded
+                  ? "border border-[#E5B869]/50 bg-[#241E14] text-[#E5B869]"
+                  : "text-[#8B9A94] hover:text-[#F4F7F5]"
+              }`}
+              title="Exploded Anatomy: separate muscles, skeleton & organs"
+            >
+              <Layers className="h-3 w-3" />
+              <span>Explode</span>
             </button>
             <button
               type="button"

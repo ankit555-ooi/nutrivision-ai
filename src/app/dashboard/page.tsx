@@ -33,11 +33,8 @@ import {
   saveUserProfile,
   type CloudAwareScan,
 } from "@/lib/data-store";
-import {
-  FITNESS_GOAL_LABELS,
-  type FitnessGoal,
-  type UserProfile,
-} from "@/types/nutrition";
+import { FITNESS_GOAL_LABELS, type FitnessGoal, type UserProfile } from "@/types/nutrition";
+import { computeIndianBmi } from "@/lib/nutrition-helpers";
 import { useRouter } from "next/navigation";
 import { EmptyState } from "@/components/ui/primitives";
 import { CloudStatusBanner } from "@/components/cloud-status-banner";
@@ -212,13 +209,17 @@ export default function DashboardPage() {
     );
   }
 
-  const calTarget = profile?.daily_calorie_target ?? 2100;
-  const protTarget = profile?.daily_protein_target ?? 120;
-  const carbTarget = profile?.daily_carbs_target ?? 240;
-  const fatTarget = profile?.daily_fat_target ?? 70;
+  const calTarget = profile?.daily_calorie_target ?? 2000;
+  const protTarget = profile?.daily_protein_target ?? 65;
+  const carbTarget = profile?.daily_carbs_target ?? 260;
+  const fatTarget = profile?.daily_fat_target ?? 62;
   const fiberTarget = profile?.daily_fiber_target ?? 30;
   const goalLabel =
     FITNESS_GOAL_LABELS[(profile?.fitness_goal as FitnessGoal) ?? "general_fitness"];
+  const bmiSummary = computeIndianBmi(
+    profile?.height_cm ?? DEFAULT_PROFILE.height_cm,
+    profile?.weight_kg ?? DEFAULT_PROFILE.weight_kg
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
@@ -231,6 +232,12 @@ export default function DashboardPage() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B869]/30 bg-[#241E14] px-3 py-1 text-xs font-semibold text-[#E5B869]">
               <Target className="h-3.5 w-3.5" />
               Goal: {goalLabel}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34D399]/30 bg-[#0F281F] px-3 py-1 text-xs font-semibold text-[#6EE7B7]">
+              {bmiSummary.bmi != null
+                ? `BMI ${bmiSummary.bmi} (${bmiSummary.category})`
+                : bmiSummary.category}{" "}
+              • {protTarget}g protein/day
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-[#26262B] bg-[#1C1C21] px-2.5 py-1 text-[11px] font-semibold text-[#F6F4EE]">
               {dataSource === "cloud" ? (

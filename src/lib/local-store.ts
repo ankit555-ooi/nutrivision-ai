@@ -22,10 +22,10 @@ export const DEFAULT_PROFILE: UserProfile = {
   food_allergies: [],
   dietary_restrictions: [],
   additional_notes: "",
-  daily_calorie_target: 2100,
-  daily_protein_target: 120,
-  daily_carbs_target: 240,
-  daily_fat_target: 70,
+  daily_calorie_target: 2000,
+  daily_protein_target: 65,
+  daily_carbs_target: 260,
+  daily_fat_target: 62,
   daily_fiber_target: 30,
 };
 

@@ -1,14 +1,10 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type DragEvent,
-} from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
+  Barcode,
   Camera,
   CheckCircle2,
   Clock,
@@ -479,7 +475,14 @@ export default function ScannerPage() {
             Upload a meal photo, snap from live camera, speak a dish aloud, or type what you ate—all options generate the complete nutrition &amp; 3D body report.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 text-[11px] font-medium text-[var(--nv-ink-muted)]">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-[var(--nv-ink-muted)]">
+          <Link
+            href="/grocery"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5B869]/40 bg-[#241E14] px-3 py-1 font-semibold text-[#E5B869] hover:border-[#E5B869]"
+          >
+            <Barcode className="h-3.5 w-3.5" />
+            Shop Barcode &amp; Grocery Scanner
+          </Link>
           <span className="rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] px-2.5 py-1">
             1. Add photo or dish text
           </span>

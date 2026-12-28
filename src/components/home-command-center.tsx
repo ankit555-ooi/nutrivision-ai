@@ -202,12 +202,12 @@ function buildNutrientImpactList(analysis: FoodAnalysisResult): NutrientImpactIt
     });
 
   const proteinGrams = analysis.macros.proteinGrams.value;
-  const proteinPct = Math.min(100, Math.round((proteinGrams / 50) * 100));
+  const proteinPct = Math.min(100, Math.round((proteinGrams / 65) * 100));
   fromMicros.push({
     id: "protein",
     symbol: "Pr",
     label: "Protein",
-    amountText: `${proteinGrams} g (${Math.round((proteinGrams / 120) * 100)}% Daily Goal)`,
+    amountText: `${proteinGrams} g (${Math.round((proteinGrams / 65) * 100)}% Daily Goal)`,
     dv: proteinPct,
     isGold: true,
     organTarget: "muscles",
@@ -303,6 +303,7 @@ export function HomeCommandCenter() {
   const anatomyFileRef = useRef<HTMLInputElement | null>(null);
   const [swapFilter, setSwapFilter] = useState<SwapFilterTag>("all");
   const [interactive3DOpen, setInteractive3DOpen] = useState(false);
+  const [explodeLayers3d, setExplodeLayers3d] = useState(false);
   const [storyPlaying, setStoryPlaying] = useState(false);
   const [storyStep, setStoryStep] = useState<0 | 1 | 2 | 3>(0);
   const [hindiNarrationOn, setHindiNarrationOn] = useState(false);
@@ -327,24 +328,30 @@ export function HomeCommandCenter() {
 
   const analyzingRef = useRef(false);
 
-  // 12-Second Guided Body Journey Player:
-  // Step 0 (0-3s: Meal & Nutrients) -> Step 1 (3-6s: Digestion zoom on stomach/intestines) ->
-  // Step 2 (6-9s: Body Functions on muscles/heart) -> Step 3 (9-12s: Practical food suggestion)
+  // 15-Second Guided Body Journey Player:
+  // Step 0 (0-4s: Meal & Nutrients) -> Step 1 (4-8s: Digestion zoom on stomach/intestines) ->
+  // Step 2 (8-12s: Exploded Anatomy & Muscle/Heart support) -> Step 3 (12-15s: Practical food suggestion)
   useEffect(() => {
     if (!storyPlaying) return;
     const t1 = setTimeout(() => {
       setStoryStep(1);
       setSelectedOrgan3d("stomach");
       setLayerMode3d("combined");
-    }, 3000);
+      setExplodeLayers3d(false);
+    }, 3750);
     const t2 = setTimeout(() => {
       setStoryStep(2);
       setSelectedOrgan3d("muscles");
-    }, 6000);
+      setExplodeLayers3d(true);
+    }, 7500);
     const t3 = setTimeout(() => {
       setStoryStep(3);
-    }, 9000);
-    const t4 = setTimeout(() => setStoryPlaying(false), 12000);
+      setExplodeLayers3d(false);
+    }, 11250);
+    const t4 = setTimeout(() => {
+      setStoryPlaying(false);
+      setExplodeLayers3d(false);
+    }, 15000);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -508,7 +515,7 @@ export function HomeCommandCenter() {
     return [
       {
         idx: 0 as const,
-        badge: "0–3s • Meal & Nutrients",
+        badge: "0–4s • Meal & Nutrients",
         title: "The Meal & Key Nutrients",
         focus: "full" as const,
         enCaption: `${heading} provides ~${jCal} kcal, ${jP}g protein, ${jC}g carbs, ${jF}g fats, and ${jFib}g dietary fiber.`,
@@ -516,7 +523,7 @@ export function HomeCommandCenter() {
       },
       {
         idx: 1 as const,
-        badge: "3–6s • Digestive Zoom",
+        badge: "4–8s • Digestive Zoom",
         title: "Digestion & Absorption",
         focus: "digestive" as const,
         enCaption: `Stomach enzymes break protein (${jP}g) & carbs (${jC}g) down while your small intestine absorbs vitamins & minerals; ${jFib}g fiber feeds helpful gut bacteria.`,
@@ -524,9 +531,9 @@ export function HomeCommandCenter() {
       },
       {
         idx: 2 as const,
-        badge: "6–9s • Body Functions",
+        badge: "8–12s • Exploded Layers",
         title: "Body Functions Supported",
-        focus: "muscles" as const,
+        focus: "exploded" as const,
         enCaption:
           target.bodyImpact[0]?.explanation ||
           `${jP}g protein supports normal muscle maintenance while micronutrients fuel energy metabolism & focus.`,
@@ -534,7 +541,7 @@ export function HomeCommandCenter() {
       },
       {
         idx: 3 as const,
-        badge: "9–12s • Smart Next Step",
+        badge: "12–15s • Smart Next Step",
         title: "1 Practical Food Tip",
         focus: "full" as const,
         enCaption: swaps[0]
@@ -566,9 +573,12 @@ export function HomeCommandCenter() {
   }, [hindiNarrationOn, storyStep, storyPlaying, homeTab, journeyStages]);
 
   const activeJourneyStage = journeyStages[storyStep] ?? journeyStages[0];
-  const activeJourneyFocus: "full" | "digestive" | "muscles" = storyPlaying || storyStep === 1 || storyStep === 2
-    ? activeJourneyStage.focus
-    : "full";
+  const activeJourneyFocus: "full" | "digestive" | "muscles" | "exploded" =
+    explodeLayers3d
+      ? "exploded"
+      : storyPlaying || storyStep === 1 || storyStep === 2
+        ? activeJourneyStage.focus
+        : "full";
 
   const ORGAN_HUMAN_LABELS: Record<OrganId, string> = {
     muscles: "Muscles",
@@ -1321,7 +1331,7 @@ export function HomeCommandCenter() {
                     {
                       label: ov.protein,
                       value: `${pGrams}g`,
-                      pct: Math.min(100, Math.round((pGrams / (activeProfile.daily_protein_target || 120)) * 100)),
+                      pct: Math.min(100, Math.round((pGrams / (activeProfile.daily_protein_target || 65)) * 100)),
                       dot: "bg-[#C45B3E] dark:bg-[#E07A5F]",
                     },
                     {
@@ -1987,15 +1997,15 @@ export function HomeCommandCenter() {
             </div>
           </div>
 
-          {/* 12-Second Guided Body Journey Player (4 Stages + Hindi Narration & Captions) */}
+          {/* 15-Second Guided Body Journey Player (4 Stages + Exploded Anatomy + Hindi Narration) */}
           <div className="nv-card space-y-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
-                  12-Second Guided Body Journey
+                  15-Second Guided Body Journey
                 </div>
                 <h2 className="nv-serif text-xl text-[var(--nv-ink)]">
-                  Meal &rarr; Digestive Zoom &rarr; Body Functions &rarr; Practical Suggestion
+                  Meal &rarr; Digestive Zoom &rarr; Exploded Layers &rarr; Practical Suggestion
                 </h2>
               </div>
 
@@ -2005,7 +2015,9 @@ export function HomeCommandCenter() {
                   onClick={() => {
                     if (storyPlaying) {
                       setStoryPlaying(false);
+                      setExplodeLayers3d(false);
                     } else {
+                      setExplodeLayers3d(false);
                       setStoryStep(0);
                       setStoryPlaying(true);
                     }
@@ -2013,7 +2025,19 @@ export function HomeCommandCenter() {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#059669] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#047857] dark:bg-[#10B981] dark:text-[#04140E]"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  {storyPlaying ? "Pause Journey" : "Start 12s Body Journey"}
+                  {storyPlaying ? "Pause Journey" : "Start 15s Body Journey"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setExplodeLayers3d((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                    explodeLayers3d
+                      ? "border-[#B6842D] bg-[#F59E0B]/15 text-[#B45309] dark:text-[#E5B869]"
+                      : "border-[var(--nv-border)] bg-[var(--nv-surface-nested)] text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
+                  }`}
+                >
+                  {explodeLayers3d ? "Exploded: ON" : "Explode Layers"}
                 </button>
 
                 <button
@@ -2072,8 +2096,12 @@ export function HomeCommandCenter() {
                     if (s.idx === 1) {
                       setSelectedOrgan3d("stomach");
                       setLayerMode3d("combined");
+                      setExplodeLayers3d(false);
                     } else if (s.idx === 2) {
                       setSelectedOrgan3d("muscles");
+                      setExplodeLayers3d(true);
+                    } else {
+                      setExplodeLayers3d(false);
                     }
                   }}
                   className={`rounded-xl border p-3 text-left transition-all ${
@@ -2133,12 +2161,16 @@ export function HomeCommandCenter() {
                 onChangeView={setView3d}
                 studioStage
                 journeyFocus={activeJourneyFocus}
+                explodeLayers={explodeLayers3d}
+                onToggleExplode={setExplodeLayers3d}
               />
             ) : (
               <BodyJourney2D
                 selectedOrgan={selectedOrgan3d}
                 organTones={organTones}
                 journeyFocus={activeJourneyFocus}
+                explodeLayers={explodeLayers3d}
+                onToggleExplode={setExplodeLayers3d}
                 caption={
                   language === "hi" || hindiNarrationOn
                     ? activeJourneyStage.hiCaption

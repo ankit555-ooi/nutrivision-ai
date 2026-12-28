@@ -43,7 +43,7 @@ export function CalorieAndMacroShowcase({
     {
       label: "Protein",
       est: analysis.macros.proteinGrams,
-      target: profile?.daily_protein_target ?? 120,
+      target: profile?.daily_protein_target ?? 65,
       barColor: "bg-[#C45B3E] dark:bg-[#E07A5F]",
       accent: "",
       highlight: false,
@@ -51,7 +51,7 @@ export function CalorieAndMacroShowcase({
     {
       label: "Carbs",
       est: analysis.macros.carbohydratesGrams,
-      target: profile?.daily_carbs_target ?? 240,
+      target: profile?.daily_carbs_target ?? 260,
       barColor: "bg-[#B9854B] dark:bg-[#D99B66]",
       accent: "",
       highlight: false,

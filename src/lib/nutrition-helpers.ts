@@ -67,13 +67,84 @@ export function scaleAnalysisByGrams(
   };
 }
 
+export interface IndianBmiSummary {
+  bmi: number | null;
+  category: string;
+  referenceWeightKg: number;
+  note: string;
+}
+
 /**
- * Computes educational daily nutrition targets from user metrics (Mifflin-St Jeor heuristic).
+ * Computes BMI using ICMR-NIN / Asia-Pacific Indian cutoffs (<18.5, 18.5-22.9, 23.0-24.9, >=25)
+ * and derives a BMI-adjusted reference body weight so overweight users don't get inflated protein targets.
+ */
+export function computeIndianBmi(
+  heightCm?: number | null,
+  weightKg?: number | null
+): IndianBmiSummary {
+  const h = heightCm && heightCm > 80 ? heightCm : 168;
+  const w = weightKg && weightKg > 25 ? weightKg : 64;
+  const heightM = h / 100;
+  const rawBmi = Math.round((w / (heightM * heightM)) * 10) / 10;
+
+  if (!heightCm || !weightKg) {
+    return {
+      bmi: null,
+      category: "Enter height & weight",
+      referenceWeightKg: 64,
+      note: "Using typical Indian adult baseline (64 kg) until your height & weight are set.",
+    };
+  }
+
+  // Ideal upper normal weight at BMI 22.5 for Indian standards
+  const upperNormalWeight = Math.round(22.5 * heightM * heightM * 10) / 10;
+  const referenceWeightKg =
+    rawBmi > 23.5
+      ? Math.round((upperNormalWeight + (w - upperNormalWeight) * 0.25) * 10) / 10
+      : w;
+
+  if (rawBmi < 18.5) {
+    return {
+      bmi: rawBmi,
+      category: "Underweight (<18.5)",
+      referenceWeightKg: Math.max(w, Math.round(19.5 * heightM * heightM)),
+      note: "Indian BMI < 18.5: prioritizes nutrient-dense balanced calories & dal/dairy protein.",
+    };
+  }
+  if (rawBmi <= 22.9) {
+    return {
+      bmi: rawBmi,
+      category: "Normal Indian Range (18.5–22.9)",
+      referenceWeightKg,
+      note: "Inside ICMR-NIN healthy BMI range; targets calibrate cleanly to body weight & activity.",
+    };
+  }
+  if (rawBmi <= 24.9) {
+    return {
+      bmi: rawBmi,
+      category: "Overweight Watch (23.0–24.9)",
+      referenceWeightKg,
+      note: "Indian Asia-Pacific overweight watch range; targets calibrated to lean reference weight.",
+    };
+  }
+  return {
+    bmi: rawBmi,
+    category: "Elevated BMI (>=25.0)",
+    referenceWeightKg,
+    note: "Targets use BMI-adjusted lean reference weight rather than inflated body-mass multipliers.",
+  };
+}
+
+/**
+ * Computes educational daily nutrition targets calibrated to BMI, height, weight,
+ * activity level, and realistic Indian dietary patterns (ICMR-NIN ~0.85–1.35 g/kg ref weight).
  */
 export function calculateSuggestedTargets(profile: Partial<UserProfile>) {
-  const weight = profile.weight_kg || 70;
-  const height = profile.height_cm || 170;
-  const age = profile.age || 30;
+  const weight = profile.weight_kg || 64;
+  const height = profile.height_cm || 168;
+  const age = profile.age || 28;
+  const bmiInfo = computeIndianBmi(profile.height_cm, profile.weight_kg);
+
   const genderOffset =
     profile.gender?.toLowerCase() === "female"
       ? -161
@@ -86,31 +157,44 @@ export function calculateSuggestedTargets(profile: Partial<UserProfile>) {
   const activityMultiplierMap: Record<string, number> = {
     sedentary: 1.2,
     light: 1.375,
-    moderate: 1.55,
-    active: 1.725,
-    very_active: 1.9,
+    moderate: 1.5,
+    active: 1.65,
+    very_active: 1.8,
   };
   const multiplier =
-    activityMultiplierMap[profile.activity_level || "moderate"] ?? 1.55;
+    activityMultiplierMap[profile.activity_level || "moderate"] ?? 1.5;
   let calories = Math.round(bmr * multiplier);
 
-  if (profile.fitness_goal === "weight_loss") calories = Math.max(1300, calories - 400);
-  if (profile.fitness_goal === "muscle_gain") calories += 300;
+  const isMinor = typeof profile.age === "number" && profile.age > 0 && profile.age < 18;
+  if (profile.fitness_goal === "weight_loss" && !isMinor) {
+    calories = Math.max(1500, calories - 350);
+  }
+  if (profile.fitness_goal === "muscle_gain") calories += 250;
 
-  const proteinPerKg =
+  // Realistic Indian dietary protein multipliers per kg BMI-adjusted reference weight
+  // Avoids western 120-160g excess for everyday Indian veg/mixed diets
+  const activityBoost =
+    profile.activity_level === "very_active" || profile.activity_level === "active"
+      ? 0.15
+      : 0;
+  const baseProteinPerKg =
     profile.fitness_goal === "muscle_gain"
-      ? 1.9
+      ? 1.35
       : profile.fitness_goal === "weight_loss"
-        ? 1.8
-        : 1.4;
-  const daily_protein_target = Math.round(weight * proteinPerKg);
-  const daily_fat_target = Math.round((calories * 0.28) / 9);
+        ? 1.05
+        : 0.95;
+
+  const daily_protein_target = Math.max(
+    45,
+    Math.min(115, Math.round(bmiInfo.referenceWeightKg * (baseProteinPerKg + activityBoost)))
+  );
+  const daily_fat_target = Math.round((calories * 0.27) / 9);
   const remainingCals = Math.max(
-    400,
+    450,
     calories - daily_protein_target * 4 - daily_fat_target * 9
   );
   const daily_carbs_target = Math.round(remainingCals / 4);
-  const daily_fiber_target = Math.round((calories / 1000) * 14);
+  const daily_fiber_target = Math.max(25, Math.round((calories / 1000) * 14));
 
   return {
     daily_calorie_target: calories,

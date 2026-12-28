@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type Rea
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Barcode,
   BookOpen,
   CalendarDays,
   Camera,
@@ -48,6 +49,7 @@ import { validateFoodImageFile } from "@/lib/image-utils";
 import { useVoiceDishInput } from "@/lib/use-voice-input";
 
 const SECONDARY_LINKS = [
+  { href: "/grocery", label: "Indian Grocery Scanner", icon: Barcode },
   { href: "/dna", label: "Food DNA Showcase", icon: Dna },
   { href: "/overview", label: "Meal Overview & Card", icon: LayoutDashboard },
   { href: "/compare", label: "Compare Meals", icon: GitCompareArrows },

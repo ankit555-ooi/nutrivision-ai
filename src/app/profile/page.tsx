@@ -14,7 +14,10 @@ import {
   loadUserProfile,
   saveUserProfile,
 } from "@/lib/data-store";
-import { calculateSuggestedTargets } from "@/lib/nutrition-helpers";
+import {
+  calculateSuggestedTargets,
+  computeIndianBmi,
+} from "@/lib/nutrition-helpers";
 import { CloudStatusBanner } from "@/components/cloud-status-banner";
 import { useAuth } from "@/components/auth-provider";
 import {
@@ -366,7 +369,7 @@ export default function ProfilePage() {
 
               <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-[var(--nv-bg)] p-3">
                 <span className="text-xs text-[var(--nv-ink-muted)]">
-                  Auto-estimate daily macro targets from metrics
+                  Auto-calculate BMI &amp; Indian-diet targets
                 </span>
                 <button
                   type="button"
@@ -374,11 +377,32 @@ export default function ProfilePage() {
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#B6842D]/30 bg-[var(--nv-gold-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--nv-gold)] hover:bg-[#F5EBD8]/80 dark:border-[#E5B869]/30"
                 >
                   <Calculator className="h-3.5 w-3.5" />
-                  Recalculate
+                  Recalculate from BMI
                 </button>
               </div>
             </div>
           </div>
+
+          {(() => {
+            const bmiInfo = computeIndianBmi(form.height_cm, form.weight_kg);
+            return (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#059669]/30 bg-[#059669]/8 px-3.5 py-2.5 text-xs">
+                <div>
+                  <span className="font-bold text-[#059669] dark:text-[#34D399]">
+                    {bmiInfo.bmi !== null
+                      ? `Your Indian BMI: ${bmiInfo.bmi} (${bmiInfo.category})`
+                      : "Indian BMI Calibration"}
+                  </span>
+                  <span className="ml-2 text-[var(--nv-ink-muted)]">
+                    {bmiInfo.note}
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] font-semibold text-[var(--nv-ink)]">
+                  Ref. weight: {bmiInfo.referenceWeightKg} kg
+                </span>
+              </div>
+            );
+          })()}
 
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {[

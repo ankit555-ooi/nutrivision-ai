@@ -156,10 +156,10 @@ export async function loadUserProfile(): Promise<{
       ? data.dietary_restrictions
       : [],
     additional_notes: data.additional_notes ?? "",
-    daily_calorie_target: data.daily_calorie_target ?? 2100,
-    daily_protein_target: data.daily_protein_target ?? 120,
-    daily_carbs_target: data.daily_carbs_target ?? 240,
-    daily_fat_target: data.daily_fat_target ?? 70,
+    daily_calorie_target: data.daily_calorie_target ?? 2000,
+    daily_protein_target: data.daily_protein_target ?? 65,
+    daily_carbs_target: data.daily_carbs_target ?? 260,
+    daily_fat_target: data.daily_fat_target ?? 62,
     daily_fiber_target: data.daily_fiber_target ?? 30,
   };
 

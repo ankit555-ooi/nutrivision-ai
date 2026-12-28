@@ -71,10 +71,10 @@ export const UserProfileSchema = z.object({
   food_allergies: z.array(z.string()).default([]),
   dietary_restrictions: z.array(z.string()).default([]),
   additional_notes: z.string().max(1500).default(""),
-  daily_calorie_target: z.number().int().min(800).max(6000).default(2100),
-  daily_protein_target: z.number().int().min(20).max(400).default(120),
-  daily_carbs_target: z.number().int().min(20).max(800).default(240),
-  daily_fat_target: z.number().int().min(15).max(300).default(70),
+  daily_calorie_target: z.number().int().min(800).max(6000).default(2000),
+  daily_protein_target: z.number().int().min(20).max(400).default(65),
+  daily_carbs_target: z.number().int().min(20).max(800).default(260),
+  daily_fat_target: z.number().int().min(15).max(300).default(62),
   daily_fiber_target: z.number().int().min(5).max(120).default(30),
 });
 
