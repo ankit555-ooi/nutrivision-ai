@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getDailyBudgetSnapshot } from "@/lib/server/rate-limit";
+import { getRazorpayConfigStatus } from "@/lib/server/razorpay";
 
 export async function GET() {
   const { url, key, isConfigured } = getSupabaseConfig();
@@ -36,12 +37,16 @@ export async function GET() {
     }
   }
 
+  const rzp = getRazorpayConfigStatus();
+
   return NextResponse.json({
     geminiConfigured,
     supabaseConfigured: isConfigured,
     supabaseHost,
     supabaseReachable,
     supabaseSchemaReady,
+    razorpayConfigured: rzp.configured,
+    razorpayMode: rzp.mode,
     minSupportedAppVersion: 6,
     recommendedAppVersion: 6,
     releaseChannel: process.env.VERCEL_ENV || "development",

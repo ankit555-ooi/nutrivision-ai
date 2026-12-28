@@ -49,6 +49,7 @@ import { validateFoodImageFile } from "@/lib/image-utils";
 import { useVoiceDishInput } from "@/lib/use-voice-input";
 
 const SECONDARY_LINKS = [
+  { href: "/pro", label: "NutriVision Pro (₹149/mo)", icon: Crown },
   { href: "/grocery", label: "Indian Grocery Scanner", icon: Barcode },
   { href: "/dna", label: "Food DNA Showcase", icon: Dna },
   { href: "/overview", label: "Meal Overview & Card", icon: LayoutDashboard },

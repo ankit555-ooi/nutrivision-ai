@@ -1,10 +1,10 @@
-import type { FoodScanRecord, UserProfile } from "@/types/nutrition";
+import type { FitnessGoal, FoodScanRecord, UserProfile } from "@/types/nutrition";
 import type { CloudAwareScan } from "@/lib/data-store";
 import type { FamilyRecipe } from "@/lib/kitchen-memory";
 
 export type PlanStyleMode = "standard" | "vegetarian" | "hostel" | "low_cost";
 export type PlannerDietType = "vegetarian" | "vegan" | "egg" | "non_veg";
-export type PlannerPlaceMode = "hostel" | "home";
+export type PlannerPlaceMode = "hostel" | "home" | "mess";
 export type PlannerCookTime = "no_cook" | "quick_15" | "full_cook";
 export type MealSlotKey = "breakfast" | "lunch" | "snack" | "dinner";
 
@@ -26,6 +26,8 @@ export interface PlannerConfig {
   placeMode: PlannerPlaceMode;
   cookingTime: PlannerCookTime;
   availableFoods: string[];
+  allergiesOverride?: string[];
+  fitnessGoalOverride?: FitnessGoal;
   // Per-slot user overrides: `${day}:${slot}` -> { skipped?: boolean; qtyScale?: number; swapIdx?: number }
   slotOverrides?: Record<
     string,
@@ -154,14 +156,21 @@ export function buildAdaptiveWeeklyPlan(opts: {
       : [...PLANNER_AVAILABLE_FOODS];
   const slotOverrides = config.slotOverrides ?? {};
 
+  const effectiveAllergies =
+    config.allergiesOverride ?? profile.food_allergies ?? [];
+  const effectiveGoal: FitnessGoal =
+    config.fitnessGoalOverride ??
+    ((profile.fitness_goal as FitnessGoal) || "general_fitness");
+
   const avoidsEggs =
     dietType === "vegetarian" ||
     dietType === "vegan" ||
-    profile.food_allergies.some((a) => /egg/i.test(a));
+    effectiveAllergies.some((a) => /egg/i.test(a));
   const avoidsDairy =
     dietType === "vegan" ||
-    profile.food_allergies.some((a) => /dairy|lactose/i.test(a));
-  const avoidsSoy = profile.food_allergies.some((a) => /soy/i.test(a));
+    effectiveAllergies.some((a) => /dairy|lactose/i.test(a));
+  const avoidsSoy = effectiveAllergies.some((a) => /soy/i.test(a));
+  const avoidsPeanuts = effectiveAllergies.some((a) => /peanut/i.test(a));
 
   // Safety Guardrails: Never recommend extreme low-calorie diets or weight-loss deficits for minors (<18)
   const isMinor = typeof profile.age === "number" && profile.age > 0 && profile.age < 18;
@@ -169,9 +178,9 @@ export function buildAdaptiveWeeklyPlan(opts: {
   const safeDailyCalorieFloor = isMinor ? 1900 : 1550;
   const targetDailyCalories = Math.max(safeDailyCalorieFloor, rawGoalTarget);
   const effectiveGoalText =
-    isMinor && profile.fitness_goal === "weight_loss"
+    isMinor && effectiveGoal === "weight_loss"
       ? "balanced teen energy & growth nutrition (no weight-loss deficit)"
-      : profile.fitness_goal.replace("_", " ");
+      : effectiveGoal.replace("_", " ");
 
   const safetyGuardrailNote = isMinor
     ? "Teen safety mode active: weight-loss calorie restriction is disabled; balanced growth energy & whole Indian foods prioritized. Prices shown are local estimates—enter your market prices in Shopping List."
@@ -253,43 +262,70 @@ export function buildAdaptiveWeeklyPlan(opts: {
           : "Thick Toor/Moong Dal + 2 Rotis + Roasted Chana";
 
   const breakfastBank =
-    cookingTime === "no_cook" || placeMode === "hostel"
+    placeMode === "mess"
       ? [
           {
-            title: "Roasted Chana, Banana & Peanuts + Chaas",
-            qty: "1 bowl chana + 1 banana + 1 glass chaas",
-            cal: 390,
-            p: 16,
-            inr: 22,
-            alts: ["Overnight oats + peanuts + milk", "2 tbsp roasted Sattu lemon drink + muri"],
+            title: avoidsDairy
+              ? "Mess Idli / Poha Plate + 2 tbsp Sattu Drink"
+              : "Mess Poha / Idli-Sambar + Extra Curd Bowl",
+            qty: "1 mess plate + side protein add-on",
+            cal: 410,
+            p: 15,
+            inr: 24,
+            alts: ["2 Mess Parathas (light butter) + curd", "Oats kettle bowl + roasted chana"],
           },
           {
-            title: "Sprouted Green Moong Bowl + Lemon + Onion",
-            qty: "1.5 katori soaked sprouts",
-            cal: 320,
+            title: !avoidsEggs
+              ? "2 Mess Boiled Eggs + Veg Sandwich / Upma"
+              : "Mess Sprouts / Dal Dalia + 1 Banana",
+            qty: "1 mess serving + desk protein add-on",
+            cal: 390,
             p: 18,
-            inr: 18,
-            alts: ["Puffed rice (murmura) chivda + peanuts", "Plain curd (1 bowl) + banana + chana"],
+            inr: 22,
+            alts: ["Mess Upma + 30g roasted chana", "Idli + double sambar ladle"],
           },
         ]
-      : [
-          {
-            title: "2 Sprouted Moong Dal Chillas + Mint Chutney",
-            qty: "2 chillas (~190g)",
-            cal: 360,
-            p: 19,
-            inr: 24,
-            alts: ["Kanda Poha with peas & peanuts (1 bowl)", "2 Steamed Idlis + drumstick sambar"],
-          },
-          {
-            title: "Veg Dalia / Oats with Roasted Peanuts",
-            qty: "1 large bowl (~260g)",
-            cal: 380,
-            p: 14,
-            inr: 20,
-            alts: ["Besan chilla with onion-tomato (2 pcs)", "2 Wheat Rotis + leftover sabzi"],
-          },
-        ];
+      : cookingTime === "no_cook" || placeMode === "hostel"
+        ? [
+            {
+              title: avoidsPeanuts
+                ? "Roasted Chana, Banana & Pumpkin Seeds + Chaas"
+                : "Roasted Chana, Banana & Peanuts + Chaas",
+              qty: "1 bowl chana + 1 banana + 1 glass chaas",
+              cal: 390,
+              p: 16,
+              inr: 22,
+              alts: ["Overnight oats + seeds + milk", "2 tbsp roasted Sattu lemon drink + muri"],
+            },
+            {
+              title: "Sprouted Green Moong Bowl + Lemon + Onion",
+              qty: "1.5 katori soaked sprouts",
+              cal: 320,
+              p: 18,
+              inr: 18,
+              alts: ["Puffed rice (murmura) chivda + chana", "Plain curd (1 bowl) + banana + chana"],
+            },
+          ]
+        : [
+            {
+              title: "2 Sprouted Moong Dal Chillas + Mint Chutney",
+              qty: "2 chillas (~190g)",
+              cal: 360,
+              p: 19,
+              inr: 24,
+              alts: ["Kanda Poha with peas (1 bowl)", "2 Steamed Idlis + drumstick sambar"],
+            },
+            {
+              title: avoidsPeanuts
+                ? "Veg Dalia / Oats with Roasted Seeds"
+                : "Veg Dalia / Oats with Roasted Peanuts",
+              qty: "1 large bowl (~260g)",
+              cal: 380,
+              p: 14,
+              inr: 20,
+              alts: ["Besan chilla with onion-tomato (2 pcs)", "2 Wheat Rotis + leftover sabzi"],
+            },
+          ];
 
   const lunchBank = [
     {
@@ -456,9 +492,11 @@ export function buildAdaptiveWeeklyPlan(opts: {
       hasAdaptation,
       focusNote: hasAdaptation
         ? "Adapted remaining meals for skipped slot"
-        : placeMode === "hostel"
-          ? "Hostel / zero-stove friendly"
-          : "Balanced home Indian thali",
+        : placeMode === "mess"
+          ? "Mess thali + high-protein desk add-ons"
+          : placeMode === "hostel"
+            ? "Hostel / zero-stove friendly"
+            : "Balanced home Indian thali",
     };
   });
 
@@ -561,13 +599,15 @@ export function buildAdaptiveWeeklyPlan(opts: {
   ];
 
   const planTitle =
-    placeMode === "hostel"
-      ? `Smart ₹${dailyBudgetInr}/Day Indian Hostel Meal Plan`
-      : `Smart ₹${dailyBudgetInr}/Day Indian Home Meal Plan`;
+    placeMode === "mess"
+      ? `Smart ₹${dailyBudgetInr}/Day College / PG Mess Plan`
+      : placeMode === "hostel"
+        ? `Smart ₹${dailyBudgetInr}/Day Indian Hostel Meal Plan`
+        : `Smart ₹${dailyBudgetInr}/Day Indian Home Meal Plan`;
 
   const adaptationSummary = `Adapted for ${effectiveGoalText} (~${targetDailyCalories} kcal/day safe floor, ~₹${dailyBudgetInr}/day local estimate)${
-    profile.food_allergies.length > 0
-      ? `, excluding ${profile.food_allergies.join(", ")}`
+    effectiveAllergies.length > 0
+      ? `, excluding ${effectiveAllergies.join(", ")}`
       : ""
   }.`;
 

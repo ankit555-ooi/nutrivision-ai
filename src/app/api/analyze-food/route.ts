@@ -9,6 +9,7 @@ import {
   enforceAiRateAndBudget,
   recordSuccessfulScanTelemetry,
 } from "@/lib/server/rate-limit";
+import { readProCookieFromRequest } from "@/lib/server/razorpay";
 import { UserProfileSchema, type UserProfile } from "@/types/nutrition";
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB max after client 1024px resize
@@ -87,8 +88,9 @@ function mapGeminiError(
 }
 
 export async function POST(request: Request) {
+  const proSession = readProCookieFromRequest(request);
   const limited = await enforceAiRateAndBudget(request, "analyze-food", {
-    limit: 25,
+    limit: proSession ? 45 : 25,
     windowMs: 5 * 60 * 1000,
   });
   if (limited) return limited;

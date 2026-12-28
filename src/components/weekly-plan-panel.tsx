@@ -1,20 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   BarChart3,
   CalendarDays,
   CheckSquare,
   Crown,
+  Download,
   IndianRupee,
   Minus,
   Plus,
+  Printer,
   Repeat,
   ShieldCheck,
   ShoppingBasket,
   SkipForward,
   Sparkles,
   Square,
+  Trash2,
+  UserPlus,
+  Users,
   Utensils,
 } from "lucide-react";
 import {
@@ -28,8 +34,25 @@ import {
 } from "@/lib/weekly-planner";
 import type { FamilyRecipe } from "@/lib/kitchen-memory";
 import type { CloudAwareScan } from "@/lib/data-store";
-import type { FoodScanRecord, UserProfile } from "@/types/nutrition";
+import {
+  FITNESS_GOAL_LABELS,
+  FITNESS_GOALS,
+  type FitnessGoal,
+  type FoodScanRecord,
+  type UserProfile,
+} from "@/types/nutrition";
 import { ProUpgradeModal } from "@/components/pro-upgrade-modal";
+import {
+  deleteFamilyProfile,
+  exportWeeklyPlanCsv,
+  fetchProServerStatus,
+  getSavedFamilyProfiles,
+  isProPreviewEnabled,
+  openPrintableWeeklyReport,
+  saveFamilyProfile,
+  setProPreviewEnabled,
+  type FamilyMemberProfile,
+} from "@/lib/pro-subscription";
 
 export function WeeklyPlanPanel({
   profile,
@@ -46,6 +69,10 @@ export function WeeklyPlanPanel({
   const [dietType, setDietType] = useState<PlannerDietType>("vegetarian");
   const [placeMode, setPlaceMode] = useState<PlannerPlaceMode>("hostel");
   const [cookingTime, setCookingTime] = useState<PlannerCookTime>("no_cook");
+  const [fitnessGoal, setFitnessGoal] = useState<FitnessGoal>(
+    (profile.fitness_goal as FitnessGoal) || "general_fitness"
+  );
+  const [allergies, setAllergies] = useState<string[]>(profile.food_allergies ?? []);
   const [availableFoods, setAvailableFoods] = useState<string[]>([
     ...PLANNER_AVAILABLE_FOODS,
   ]);
@@ -59,10 +86,59 @@ export function WeeklyPlanPanel({
   );
   const [proModalOpen, setProModalOpen] = useState(false);
 
+  // Pro entitlement + Family Profiles
+  const [proUnlocked, setProUnlocked] = useState(false);
+  const [proSourceLabel, setProSourceLabel] = useState<string | null>(null);
+  const [familyProfiles, setFamilyProfiles] = useState<FamilyMemberProfile[]>([]);
+  const [activeFamilyId, setActiveFamilyId] = useState<string>("self");
+  const [addingFamily, setAddingFamily] = useState(false);
+  const [newMemberName, setNewMemberName] = useState("");
+  const [newMemberRelation, setNewMemberRelation] = useState("Mother");
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setFamilyProfiles(getSavedFamilyProfiles());
+      if (isProPreviewEnabled()) {
+        setProUnlocked(true);
+        setProSourceLabel("Pro Preview Active");
+      }
+    });
+    fetchProServerStatus().then((st) => {
+      if (!active || !st) return;
+      if (st.isProVerified) {
+        setProUnlocked(true);
+        setProSourceLabel("Razorpay Pro Active");
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const activeFamilyMember = useMemo(
+    () => familyProfiles.find((m) => m.id === activeFamilyId) ?? null,
+    [familyProfiles, activeFamilyId]
+  );
+
+  const effectiveProfile = useMemo<UserProfile>(() => {
+    if (!activeFamilyMember) return profile;
+    return {
+      ...profile,
+      full_name: activeFamilyMember.name,
+      age: activeFamilyMember.age,
+      food_allergies: activeFamilyMember.allergies,
+      fitness_goal: activeFamilyMember.fitnessGoal,
+      daily_calorie_target: activeFamilyMember.dailyCalorieTarget,
+      daily_protein_target: activeFamilyMember.dailyProteinTarget,
+    };
+  }, [profile, activeFamilyMember]);
+
   const plan = useMemo(
     () =>
       buildAdaptiveWeeklyPlan({
-        profile,
+        profile: effectiveProfile,
         scans,
         config: {
           dailyBudgetInr,
@@ -70,22 +146,72 @@ export function WeeklyPlanPanel({
           placeMode,
           cookingTime,
           availableFoods,
+          allergiesOverride: allergies,
+          fitnessGoalOverride: fitnessGoal,
           slotOverrides,
         },
         kitchenRecipes,
       }),
     [
-      profile,
+      effectiveProfile,
       scans,
       dailyBudgetInr,
       dietType,
       placeMode,
       cookingTime,
       availableFoods,
+      allergies,
+      fitnessGoal,
       slotOverrides,
       kitchenRecipes,
     ]
   );
+
+  const handleSelectFamilyMember = (id: string) => {
+    setActiveFamilyId(id);
+    if (id === "self") {
+      setFitnessGoal((profile.fitness_goal as FitnessGoal) || "general_fitness");
+      setAllergies(profile.food_allergies ?? []);
+      return;
+    }
+    const found = familyProfiles.find((m) => m.id === id);
+    if (found) {
+      setDietType(found.dietType);
+      setPlaceMode(found.placeMode);
+      setAllergies(found.allergies);
+      setFitnessGoal(found.fitnessGoal);
+    }
+  };
+
+  const handleAddFamilyMember = () => {
+    const clean = newMemberName.trim();
+    if (!clean) return;
+    const member: FamilyMemberProfile = {
+      id: `fam-${Date.now()}`,
+      name: clean,
+      relation: newMemberRelation,
+      age: null,
+      dietType,
+      placeMode,
+      allergies,
+      fitnessGoal,
+      dailyCalorieTarget: effectiveProfile.daily_calorie_target || 2000,
+      dailyProteinTarget: effectiveProfile.daily_protein_target || 65,
+    };
+    const next = saveFamilyProfile(member);
+    setFamilyProfiles(next);
+    setActiveFamilyId(member.id);
+    setNewMemberName("");
+    setAddingFamily(false);
+  };
+
+  const toggleAllergyChip = (allergy: string) => {
+    setAllergies((prev) =>
+      prev.includes(allergy)
+        ? prev.filter((a) => a !== allergy)
+        : [...prev, allergy]
+    );
+  };
 
   const updateSlotOverride = (
     day: string,
@@ -245,15 +371,162 @@ export function WeeklyPlanPanel({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setProModalOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#B6842D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#9E7122] dark:bg-[#E5B869] dark:text-[#0B0B0D]"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          Explore Pro (₹149/mo) &amp; Cost Model
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {proUnlocked ? (
+            <span className="inline-flex items-center gap-1 rounded-xl border border-[#10B981]/40 bg-[#10B981]/12 px-3 py-1.5 text-[11px] font-bold text-[#059669] dark:text-[#34D399]">
+              <Crown className="h-3.5 w-3.5" />
+              {proSourceLabel || "Pro Active"}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setProPreviewEnabled(true);
+                setProUnlocked(true);
+                setProSourceLabel("Pro Preview Active");
+              }}
+              className="rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3 py-2 text-[11px] font-semibold text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
+            >
+              Preview Pro Features
+            </button>
+          )}
+          <Link
+            href="/pro"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#B6842D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#9E7122] dark:bg-[#E5B869] dark:text-[#0B0B0D]"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {proUnlocked ? "Manage Pro / Razorpay" : "Upgrade ₹149/mo (Razorpay)"}
+          </Link>
+        </div>
       </div>
+
+      {/* Pro Family Profiles Switcher + Exportable Reports Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 font-bold text-[var(--nv-ink-muted)]">
+            <Users className="h-3.5 w-3.5 text-[var(--nv-gold)]" />
+            Family Profile:
+          </span>
+          <button
+            type="button"
+            onClick={() => handleSelectFamilyMember("self")}
+            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
+              activeFamilyId === "self"
+                ? "border-[#059669] bg-[#059669]/12 text-[#059669] dark:text-[#34D399]"
+                : "border-[var(--nv-border)] bg-[var(--nv-surface)] text-[var(--nv-ink-muted)]"
+            }`}
+          >
+            {profile.full_name || "Self"}
+          </button>
+          {familyProfiles.map((m) => (
+            <span
+              key={m.id}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
+                activeFamilyId === m.id
+                  ? "border-[#059669] bg-[#059669]/12 text-[#059669] dark:text-[#34D399]"
+                  : "border-[var(--nv-border)] bg-[var(--nv-surface)] text-[var(--nv-ink-muted)]"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => handleSelectFamilyMember(m.id)}
+              >
+                {m.name} ({m.relation})
+              </button>
+              <button
+                type="button"
+                aria-label={`Remove ${m.name}`}
+                onClick={() => {
+                  const next = deleteFamilyProfile(m.id);
+                  setFamilyProfiles(next);
+                  if (activeFamilyId === m.id) handleSelectFamilyMember("self");
+                }}
+                className="opacity-60 hover:text-red-400 hover:opacity-100"
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+          <button
+            type="button"
+            onClick={() => setAddingFamily((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[var(--nv-border)] px-2 py-1 text-[11px] font-semibold text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
+          >
+            <UserPlus className="h-3 w-3" />
+            Add Member
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              if (!proUnlocked) {
+                setProModalOpen(true);
+                return;
+              }
+              exportWeeklyPlanCsv({
+                plan,
+                profileName: activeFamilyMember?.name || profile.full_name || "Self",
+                userPrices,
+              });
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
+          >
+            <Download className="h-3 w-3 text-[#059669]" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!proUnlocked) {
+                setProModalOpen(true);
+                return;
+              }
+              openPrintableWeeklyReport({
+                plan,
+                profileName: activeFamilyMember?.name || profile.full_name || "Self",
+                userPrices,
+              });
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--nv-ink)] hover:border-[var(--nv-gold)]"
+          >
+            <Printer className="h-3 w-3 text-[var(--nv-gold)]" />
+            Print / PDF Report
+          </button>
+        </div>
+      </div>
+
+      {addingFamily && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--nv-border)] bg-[var(--nv-surface-nested)] p-3 text-xs">
+          <input
+            type="text"
+            value={newMemberName}
+            onChange={(e) => setNewMemberName(e.target.value)}
+            placeholder="Family member name (e.g. Priya)"
+            className="h-8 flex-1 rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] px-2.5 text-xs text-[var(--nv-ink)]"
+          />
+          <select
+            value={newMemberRelation}
+            onChange={(e) => setNewMemberRelation(e.target.value)}
+            aria-label="Family relation"
+            className="h-8 rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] px-2 text-xs text-[var(--nv-ink)]"
+          >
+            <option value="Mother">Mother</option>
+            <option value="Father">Father</option>
+            <option value="Spouse">Spouse</option>
+            <option value="Sibling">Sibling</option>
+            <option value="Other">Other</option>
+          </select>
+          <button
+            type="button"
+            onClick={handleAddFamilyMember}
+            className="h-8 rounded-lg bg-[#059669] px-3 font-bold text-white dark:bg-[#10B981] dark:text-[#04140E]"
+          >
+            Save Profile
+          </button>
+        </div>
+      )}
 
       {/* Indian Budget Mode Controls */}
       <div className="nv-card-nested space-y-3 p-3.5 text-xs">
@@ -313,23 +586,24 @@ export function WeeklyPlanPanel({
             </select>
           </div>
 
-          {/* Place Mode */}
+          {/* Place Mode: Home, Hostel, or Mess */}
           <div>
             <label className="mb-1 block font-semibold text-[var(--nv-ink-muted)]">
-              Kitchen Setup
+              Home, Hostel or Mess
             </label>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-3 gap-1">
               {(
                 [
+                  { id: "home", label: "Home" },
                   { id: "hostel", label: "Hostel" },
-                  { id: "home", label: "Home Kitchen" },
+                  { id: "mess", label: "Mess" },
                 ] as const
               ).map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setPlaceMode(p.id)}
-                  className={`h-8 rounded-lg border px-2 text-[11px] font-semibold ${
+                  className={`h-8 rounded-lg border px-1.5 text-[11px] font-semibold ${
                     placeMode === p.id
                       ? "border-[#059669] bg-[#059669] text-white dark:bg-[#10B981] dark:text-[#04140E]"
                       : "border-[var(--nv-border)] bg-[var(--nv-surface)] text-[var(--nv-ink-muted)]"
@@ -356,6 +630,53 @@ export function WeeklyPlanPanel({
               <option value="quick_15">Quick Cook (10–15 min)</option>
               <option value="full_cook">Full Home Cook (25m+)</option>
             </select>
+          </div>
+        </div>
+
+        {/* Nutrition Goal + Preferences & Allergies */}
+        <div className="grid gap-3 border-t border-[var(--nv-border)] pt-2.5 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block font-semibold text-[var(--nv-ink-muted)]">
+              General Nutrition Goal
+            </label>
+            <select
+              aria-label="Weekly planner nutrition goal"
+              value={fitnessGoal}
+              onChange={(e) => setFitnessGoal(e.target.value as FitnessGoal)}
+              className="h-8 w-full rounded-lg border border-[var(--nv-border)] bg-[var(--nv-surface)] px-2 text-xs font-semibold text-[var(--nv-ink)]"
+            >
+              {FITNESS_GOALS.map((g) => (
+                <option key={g} value={g}>
+                  {FITNESS_GOAL_LABELS[g]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <span className="mb-1 block font-semibold text-[var(--nv-ink-muted)]">
+              Allergy Exclusions &amp; Sensitivities
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {["Dairy", "Peanuts", "Soy", "Eggs"].map((allergy) => {
+                const active = allergies.some(
+                  (a) => a.toLowerCase() === allergy.toLowerCase()
+                );
+                return (
+                  <button
+                    key={allergy}
+                    type="button"
+                    onClick={() => toggleAllergyChip(allergy)}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                      active
+                        ? "border-[#E07A5F] bg-[#E07A5F]/15 text-[#B45309] dark:text-[#FCA5A5]"
+                        : "border-[var(--nv-border)] bg-[var(--nv-surface)] text-[var(--nv-ink-muted)]"
+                    }`}
+                  >
+                    {active ? "✕ Exclude " : ""}{allergy}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -623,6 +944,10 @@ export function WeeklyPlanPanel({
       <ProUpgradeModal
         open={proModalOpen}
         onClose={() => setProModalOpen(false)}
+        onProActivated={() => {
+          setProUnlocked(true);
+          setProSourceLabel("Pro Active");
+        }}
       />
     </section>
   );
